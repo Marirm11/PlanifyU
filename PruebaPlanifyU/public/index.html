@@ -1,30 +1,241 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inicio</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio - PlanifyU</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <style>
+    /* Paleta inspirada en campus virtual */
+    :root {
+      --azul-fuerte: #001f8d;
+      --azul-medio: #2364d2;
+      --celeste: #dce9ff;
+      --magenta: #ff2fa0;
+    }
+
+    body {
+      background: #f4f6fb;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* Navbar superior */
+    .topbar {
+      background: var(--azul-fuerte);
+      padding: 15px 0;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+
+    .topbar h2 {
+      font-size: 1.6rem;
+      margin: 0;
+    }
+
+    /* Carrusel estilo moderno */
+    .carousel-inner img {
+      height: 330px;
+      object-fit: cover;
+      filter: brightness(0.85);
+    }
+
+    /* Título y saludo */
+    .greeting {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--azul-fuerte);
+    }
+
+    .subtext {
+      font-size: 1.2rem;
+      color: #444;
+    }
+
+    /* Tarjetas de opciones tipo dashboard */
+    .option-card {
+      border: none;
+      border-radius: 18px;
+      padding: 18px;
+      transition: 0.25s ease;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .option-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      border-left: 5px solid var(--magenta);
+    }
+
+    .option-icon {
+      width: 60px;
+      margin-bottom: 10px;
+    }
+  </style>
 </head>
-<body class="bg-light">
 
-  <div class="container mt-5">
-    <h1 class="text-center mb-4">PlanifyU</h1>
+<body>
 
-    <div class="list-group">
-      <a href="usuarios.html" class="list-group-item list-group-item-action">
-        👤 Gestión de Usuarios
-      </a>
+  <div class="topbar text-center position-relative">
+    <h2>PlanifyU Dashboard</h2>
 
-      <a href="tareas.html" class="list-group-item list-group-item-action">
-        📝 Gestión de Tareas
-      </a>
+    <!-- Saludo -->
+    
 
-      <a href="progreso.html" class="list-group-item list-group-item-action">
-        📈 Progreso
-      </a>
-    </div>
+    <!-- Botón de login (solo cuando NO hay sesión) -->
+    <a id="btnLogin" href="login.html" class="btn btn-light btn-sm position-absolute end-0 me-3"
+      style="border-radius: 20px; font-weight: 600;">
+      <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+    </a>
+
+    <!-- Botón de logout (solo cuando SÍ hay sesión) -->
+    <button id="btnLogout" class="btn btn-danger btn-sm position-absolute end-0 me-3 d-none"
+      style="border-radius: 20px; font-weight: 600;">
+      <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+    </button>
   </div>
 
+
+  <div class="container mt-4">
+
+    <!-- Saludo -->
+    <div class="text-start mb-4">
+      <h1 class="greeting"><p id="saludoUsuario" class="mb-0 mt-1"></p></h1>
+      <p class="subtext">Bienvenido a tu centro de gestión académica.</p>
+    </div>
+
+    <!-- Carrusel -->
+    <div id="carouselExample" class="carousel slide rounded overflow-hidden shadow mb-5" data-bs-ride="carousel">
+
+      <div class="carousel-inner">
+
+        <div class="carousel-item active">
+          <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1600" class="d-block w-100">
+        </div>
+
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1600" class="d-block w-100">
+        </div>
+
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1600" class="d-block w-100">
+        </div>
+
+      </div>
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+
+    </div>
+
+    <!-- Opciones estilo cards -->
+    <h3 class="fw-bold mb-4" style="color: var(--azul-medio);">Tus opciones</h3>
+    <div class="row g-4">
+
+      <!-- Card Admin -->
+      <div class="col-md-4" id="cardAdmin">
+        <a href="usuarios.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/9094/9094153.png" class="option-icon">
+            <h5 class="fw-bold">Usuarios</h5>
+            <p>Gestión de estudiantes, profesores y administración.</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Card Estudiante -->
+      <div class="col-md-4" id="cardEstudiante">
+        <a href="tareas_estudiante.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/4757/4757173.png" class="option-icon">
+            <h5 class="fw-bold">Tareas Estudiante</h5>
+            <p>Monitorea tareas, entregas y progreso académico.</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Card Profesor -->
+      <div class="col-md-4" id="cardProfesor">
+        <a href="tareas_profesor.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" class="option-icon">
+            <h5 class="fw-bold">Tareas Profesor</h5>
+            <p>Organiza contenido, tareas y evaluaciones de profesores.</p>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+  <script>
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+    const saludo = document.getElementById("saludoUsuario");
+    const btnLogin = document.getElementById("btnLogin");
+    const btnLogout = document.getElementById("btnLogout");
+
+    const cardAdmin = document.getElementById("cardAdmin");
+    const cardEstudiante = document.getElementById("cardEstudiante");
+    const cardProfesor = document.getElementById("cardProfesor");
+
+    if (usuario) {
+      // Mostrar saludo
+      if (saludo) {
+        saludo.textContent = `¡Hola, ${usuario.nombre}! 👋`;
+      }
+
+      // Mostrar botón cerrar sesión, ocultar login
+      if (btnLogin) btnLogin.classList.add("d-none");
+      if (btnLogout) btnLogout.classList.remove("d-none");
+
+      // Control de qué cards ve cada rol
+      if (usuario.rol === "admin") {
+        // Admin ve todo
+      } else if (usuario.rol === "profesor") {
+        // Profesor solo ve su parte
+        if (cardAdmin) cardAdmin.classList.add("d-none");
+        // Puedes decidir si el profe ve o no la parte estudiante:
+        if (cardEstudiante) cardEstudiante.classList.add("d-none");
+      } else if (usuario.rol === "estudiante") {
+        // Estudiante solo ve sus tareas
+        if (cardAdmin) cardAdmin.classList.add("d-none");
+        if (cardProfesor) cardProfesor.classList.add("d-none");
+      }
+    } else {
+      // No hay sesión
+      if (saludo) {
+        saludo.textContent = "Bienvenido, inicia sesión para ver tu panel.";
+      }
+      if (btnLogin) btnLogin.classList.remove("d-none");
+      if (btnLogout) btnLogout.classList.add("d-none");
+
+    }
+
+    // Lógica de cerrar sesión
+    if (btnLogout) {
+      btnLogout.addEventListener("click", () => {
+        localStorage.removeItem("usuario");
+        window.location.href = "login.html";
+      });
+    }
+  </script>
+
+
 </body>
+
 </html>

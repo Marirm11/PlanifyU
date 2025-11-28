@@ -1,13 +1,30 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const progresoSchema = new mongoose.Schema({
-  usuarioId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Usuario'
+const progresoSchema = new mongoose.Schema(
+  {
+    tareaId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Tarea",
+      required: true
+    },
+    usuarioId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Usuario",
+      required: true
+    },
+    estado: {
+      type: String,
+      enum: ["pendiente", "completada"],
+      default: "pendiente"
+    },
+    fecha: {
+      type: Date,
+      default: Date.now
+    }
   },
-  tareasCompletadas: Number,
-  tareasPendientes: Number,
-  porcentajeAvance: Number
-}, { collection: 'progreso' });
+  {
+    collection: "progreso"
+  }
+);
 
-module.exports = mongoose.model('Progreso', progresoSchema);
+module.exports = mongoose.model("Progreso", progresoSchema);

@@ -8,7 +8,7 @@ const connectDB = async () => {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
-    console.log('✅ Conectado correctamente a MongoDB: PruebaPlanifyU');
+    console.log('Conectado correctamente a MongoDB: PruebaPlanifyU');
   } catch (err) {
     console.error('Error al conectar con MongoDB:', err.message);
     process.exit(1);

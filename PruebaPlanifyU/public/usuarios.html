@@ -11,19 +11,105 @@
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --azul-fuerte: #001f8d;
+            --azul-medio: #2364d2;
+            --celeste: #e8efff;
+            --magenta: #ff2fa0;
+        }
+
+        body {
+            background: #f3f6fc;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* Header */
+        .header-bar {
+            background: var(--azul-fuerte);
+            padding: 15px;
+            color: white;
+            font-weight: 600;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0px 3px 10px rgba(0, 0, 0, .1);
+        }
+
+        .header-bar i {
+            color: var(--magenta);
+        }
+
+        /* Card de formulario */
+        .card-form {
+            border-radius: 18px;
+            background: white;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        .card-form h4 {
+            color: var(--azul-fuerte);
+            font-weight: bold;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #d8d8d8;
+        }
+
+        .btn-primary {
+            background: var(--azul-medio);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul-fuerte);
+        }
+
+        /* Lista de usuarios */
+        #listaUsuarios .list-group-item {
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: none;
+            padding: 15px;
+            background: white;
+            box-shadow: 0px 3px 10px rgba(0, 0, 0, .08);
+        }
+
+        #listaUsuarios strong {
+            color: var(--azul-fuerte);
+        }
+
+        #listaUsuarios em {
+            color: var(--magenta);
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            border-radius: 10px;
+        }
+    </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-    <div class="container mt-4">
+    <!-- Encabezado -->
+    <div class="header-bar text-center mb-4">
+        <h2><i class="bi bi-people-fill"></i> Gestión de Usuarios</h2>
+    </div>
 
-        <h1 class="mb-4">
-            <i class="bi bi-people-fill"></i> Usuarios
-        </h1>
+    <div class="container mb-5">
 
         <!-- FORMULARIO -->
-        <div class="card p-4 shadow-sm">
-            <h4>Crear Usuario</h4>
+        <div class="card-form mb-4">
+            <h4 class="mb-3">Crear Usuario</h4>
 
             <div class="mb-3">
                 <input id="nombre" type="text" class="form-control" placeholder="Nombre completo" required>
@@ -50,8 +136,8 @@
         </div>
 
         <!-- LISTA DE USUARIOS -->
-        <h3 class="mt-4">Lista de Usuarios</h3>
-        <ul id="listaUsuarios" class="list-group mt-3"></ul>
+        <h3 class="fw-bold mb-3" style="color: var(--azul-fuerte);">Lista de Usuarios</h3>
+        <ul id="listaUsuarios" class="list-group"></ul>
 
     </div>
 
@@ -59,23 +145,19 @@
     <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
         <div id="toast" class="toast text-white border-0" role="alert">
             <div class="d-flex">
-                <div id="toastMensaje" class="toast-body">
-                    Mensaje
-                </div>
+                <div id="toastMensaje" class="toast-body">Mensaje</div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS (necesario para el toast) -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- SCRIPT PRINCIPAL -->
+    <!-- SCRIPT PRINCIPAL (SIN CAMBIOS) -->
     <script>
-
         const API_URL = "/api/usuarios";
 
-        /* ---------------------- TOAST ---------------------- */
         function mostrarToast(mensaje, tipo = "success") {
             const toastEl = document.getElementById("toast");
             const toastMsg = document.getElementById("toastMensaje");
@@ -89,7 +171,6 @@
             toast.show();
         }
 
-        /* ---------------------- CREAR USUARIO ---------------------- */
         async function crearUsuario() {
             const nombre = document.getElementById("nombre").value;
             const correo = document.getElementById("correo").value;
@@ -118,7 +199,6 @@
             }
         }
 
-        /* ---------------------- LIMPIAR FORMULARIO ---------------------- */
         function limpiarFormulario() {
             document.getElementById("nombre").value = "";
             document.getElementById("correo").value = "";
@@ -126,7 +206,6 @@
             document.getElementById("rol").value = "";
         }
 
-        /* ---------------------- CARGAR USUARIOS ---------------------- */
         async function cargarUsuarios() {
             const res = await fetch(API_URL);
             const usuarios = await res.json();
@@ -149,11 +228,12 @@
             });
         }
 
-        /* ---------------------- ELIMINAR USUARIO ---------------------- */
         async function eliminarUsuario(id) {
             if (!confirm("¿Seguro que deseas eliminar este usuario?")) return;
 
-            const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+            const res = await fetch(`${API_URL}/${id}`, {
+                method: "DELETE"
+            });
 
             if (res.ok) {
                 mostrarToast("Usuario eliminado correctamente", "success");
@@ -163,9 +243,7 @@
             }
         }
 
-        /* ---------------------- INICIAR ---------------------- */
         cargarUsuarios();
-
     </script>
 
 </body>

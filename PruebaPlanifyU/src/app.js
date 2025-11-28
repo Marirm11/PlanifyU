@@ -1,4 +1,4 @@
-console.log('📁 Archivo ejecutado desde:', __filename);
+console.log('Archivo ejecutado desde:', __filename);
 
 
 const express = require('express');
@@ -12,6 +12,7 @@ const connectDB = require('./config/db');
 const usuarioRoutes = require('./routes/usuarioRoutes');
 const tareaRoutes = require('./routes/tareaRoutes');
 const progresoRoutes = require('./routes/progresoRoutes');
+const grupoRoutes = require('./routes/grupoRoutes');
 console.log('Rutas cargadas: /api/usuarios, /api/tareas, /api/progreso');
 
 
@@ -28,6 +29,9 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
+// Registrar ña ruta en auth
+const authRoutes = require("./routes/authRoutes");
+app.use("/api/auth", authRoutes);
 
 // Conexión a MongoDB
 connectDB();
@@ -36,12 +40,13 @@ connectDB();
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/tareas', tareaRoutes);
 app.use('/api/progreso', progresoRoutes);
+app.use('/api/grupos', grupoRoutes);
 
 const PORT = process.env.PORT || 5000;
 
 app.get('/test', (req, res) => {
-  console.log('🔥 Llegó una petición GET a /test');
-  res.send('🚀 Servidor y rutas funcionando correctamente');
+  console.log('Llegó una petición GET a /test');
+  res.send('Servidor y rutas funcionando correctamente');
 });
 
 

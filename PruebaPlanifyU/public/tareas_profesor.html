@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tareas - Profesor</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --azul-fuerte: #001f8d;
+            --azul-medio: #2364d2;
+            --celeste: #e8efff;
+            --magenta: #ff2fa0;
+        }
+
+        body {
+            background: #f3f6fc;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* Header */
+        .header-bar {
+            background: var(--azul-fuerte);
+            padding: 15px;
+            color: white;
+            font-weight: 600;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0px 3px 10px rgba(0, 0, 0, .1);
+        }
+
+        .header-bar i {
+            color: var(--magenta);
+        }
+
+        /* Card */
+        .card-form {
+            border-radius: 18px;
+            background: white;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        .card-form h4 {
+            color: var(--azul-fuerte);
+            font-weight: bold;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #d8d8d8;
+        }
+
+        .btn-primary {
+            background: var(--azul-medio);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul-fuerte);
+        }
+
+        /* Lista */
+        #listaTareas .list-group-item {
+            background: white;
+            border: none;
+            margin-bottom: 12px;
+            padding: 18px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        #listaTareas em {
+            color: var(--magenta);
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        strong {
+            color: var(--azul-fuerte);
+        }
+
+        /* Alerta */
+        #alertaExito {
+            border-radius: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <div class="header-bar text-center mb-4">
+        <h2><i class="bi bi-journal-text"></i> Asignar Tareas</h2>
+    </div>
+
+    <div class="container">
+
+        <!-- ALERTA -->
+        <div id="alertaExito" class="alert alert-success text-center d-none">
+            ✔️ Tarea asignada correctamente
+        </div>
+
+        <!-- FORMULARIO -->
+        <div class="card-form mb-5">
+            <h4 class="mb-3">Crear Tarea para un Estudiante</h4>
+
+            <div class="mb-3">
+                <label for="selectEstudiante" class="form-label">Asignar a estudiante (opcional):</label>
+                <select id="selectEstudiante" class="form-select">
+                    <option value="">-- Seleccionar estudiante --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Grupo</label>
+                <select id="grupo" class="form-control" required></select>
+            </div>
+
+            <div class="mb-3">
+                <input id="titulo" type="text" class="form-control" placeholder="Título de la tarea" required>
+            </div>
+
+            <div class="mb-3">
+                <textarea id="descripcion" class="form-control" placeholder="Descripción" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Fecha de entrega</label>
+                <input id="fechaEntrega" type="date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Prioridad</label>
+                <select id="prioridad" class="form-control">
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary w-100" onclick="asignarTarea()">Asignar Tarea</button>
+        </div>
+
+        <!-- LISTA -->
+        <h3 class="fw-bold mb-3" style="color: var(--azul-fuerte);">Tareas asignadas</h3>
+        <ul id="listaTareas" class="list-group"></ul>
+
+    </div>
+
+
+    <script>
+        const API_GRUPOS = "/api/grupos";
+        const API_TAREAS_GRUPO = "/api/tareas/grupo";
+        const API_TAREAS = "/api/tareas";
+
+
+        // Cargar estudiantes
+        async function cargarEstudiantes() {
+            const res = await fetch('/api/auth/estudiantes'); // o el que corresponda
+
+            const estudiantes = (await res.json()).filter(u => u.rol === "estudiante");
+
+            const select = document.getElementById("selectEstudiante");
+            estudiantes.forEach(e => {
+                const opt = document.createElement("option");
+                opt.value = e._id;
+                opt.textContent = `${e.nombre} (${e.correo})`;
+                select.appendChild(opt);
+            });
+        }
+
+
+        cargarEstudiantes();
+
+
+        // Cargar grupos
+        async function cargarGrupos() {
+            const res = await fetch(API_GRUPOS);
+            const grupos = await res.json();
+
+            const select = document.getElementById("grupo");
+            grupos.forEach(g => {
+                const option = document.createElement("option");
+                option.value = g._id;
+                option.textContent = g.nombre || g.nombreGrupo;
+                select.appendChild(option);
+            });
+        }
+
+        // Crear tarea
+        async function asignarTarea() {
+            const usuarioId = document.getElementById("selectEstudiante").value;
+            const grupoId = document.getElementById("grupo").value;
+            const titulo = document.getElementById("titulo").value;
+            const descripcion = document.getElementById("descripcion").value;
+            const fechaEntrega = document.getElementById("fechaEntrega").value;
+            const prioridad = document.getElementById("prioridad").value;
+
+            if (!titulo || !fechaEntrega) {
+                alert("Debe completar los campos obligatorios.");
+                return;
+            }
+
+            const data = {
+                titulo,
+                descripcion,
+                fechaEntrega,
+                estado: "pendiente",
+                prioridad
+            };
+
+            // 1) Si hay estudiante seleccionado → tarea individual
+            if (usuarioId) {
+                data.usuarioId = usuarioId;
+
+                const res = await fetch(API_TAREAS, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    mostrarAlerta();
+                    limpiarFormulario();
+                    cargarTareas();
+                } else {
+                    alert("Error al asignar la tarea individual");
+                }
+                return;
+            }
+
+            // 2) Si no hay estudiante pero sí grupo → tareas grupales
+            if (grupoId) {
+                const res = await fetch(`${API_TAREAS_GRUPO}/${grupoId}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    mostrarAlerta();
+                    limpiarFormulario();
+                    cargarTareas();
+                } else {
+                    alert("Error al asignar la tarea al grupo");
+                }
+                return;
+            }
+
+            // 3) Si no seleccionó nada
+            alert("Debes seleccionar un estudiante o un grupo para asignar la tarea.");
+        }
+
+
+        function mostrarAlerta() {
+            const alerta = document.getElementById("alertaExito");
+            alerta.classList.remove("d-none");
+            setTimeout(() => alerta.classList.add("d-none"), 2000);
+        }
+
+        function limpiarFormulario() {
+            document.getElementById("titulo").value = "";
+            document.getElementById("descripcion").value = "";
+            document.getElementById("fechaEntrega").value = "";
+        }
+
+        // Mostrar tareas
+        async function cargarTareas() {
+            const res = await fetch("/api/tareas");
+            const tareas = await res.json();
+
+            const lista = document.getElementById("listaTareas");
+            lista.innerHTML = "";
+
+            tareas.forEach(t => {
+                const li = document.createElement("li");
+                li.className = "list-group-item";
+
+li.innerHTML = `
+    <strong>${t.titulo}</strong>
+    — ${new Date(t.fechaEntrega).toLocaleDateString()}
+    — <em>${t.prioridad}</em>
+    <br>
+    Asignado a: ${
+        t.usuarioId?.nombre
+          ? t.usuarioId.nombre
+          : t.grupoId?.nombreGrupo
+            ? `Grupo: ${t.grupoId.nombreGrupo}`
+            : "Desconocido"
+    }
+`;
+
+                lista.appendChild(li);
+            });
+        }
+
+        cargarGrupos();
+        cargarTareas();
+    </script>
+
+</body>
+
+</html>

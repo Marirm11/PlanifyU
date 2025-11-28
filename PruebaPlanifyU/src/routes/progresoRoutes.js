@@ -1,12 +1,11 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const progresoController = require('../controllers/progresoController');
+const progresoController = require("../controllers/progresoController");
 
-router.get('/', progresoController.getProgresos);
-router.get('/:id', progresoController.getProgreso);
-router.get('/usuario/:usuarioId', progresoController.getProgresoPorUsuario);
-router.post('/', progresoController.createProgreso);
-router.put('/:id', progresoController.updateProgreso);
-router.delete('/:id', progresoController.deleteProgreso);
+router.post("/", progresoController.createRegistro);
+router.get("/", progresoController.getProgreso);
+router.get("/usuario/:usuarioId", progresoController.getProgresoPorUsuario);
+router.get("/tarea/:tareaId", progresoController.getProgresoPorTarea);
+router.delete("/:id", progresoController.deleteRegistro);
 
 module.exports = router;

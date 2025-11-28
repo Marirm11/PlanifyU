@@ -1,27 +1,34 @@
-const Progreso = require('../models/Progreso');
+const Progreso = require("../models/Progreso");
 
 class ProgresoService {
-  async createProgreso(data) {
-    return await Progreso.create(data);
+  async createRegistro(data) {
+    return await Progreso.create({
+      tareaId: data.tareaId,
+      usuarioId: data.usuarioId,
+      estado: data.estado || "completada",
+      fecha: new Date()
+    });
   }
 
-  async getProgresos() {
-    return await Progreso.find().populate('usuarioId', 'nombre correo');
-  }
-
-  async getProgreso(id) {
-    return await Progreso.findById(id).populate('usuarioId', 'nombre correo');
+  async getProgreso() {
+    return await Progreso.find()
+      .populate("tareaId", "titulo fechaEntrega")
+      .populate("usuarioId", "nombre correo");
   }
 
   async getProgresoPorUsuario(usuarioId) {
-    return await Progreso.findOne({ usuarioId }).populate('usuarioId', 'nombre correo');
+    return await Progreso.find({ usuarioId })
+      .populate("tareaId", "titulo fechaEntrega")
+      .populate("usuarioId", "nombre correo");
   }
 
-  async updateProgreso(id, data) {
-    return await Progreso.findByIdAndUpdate(id, data, { new: true });
+  async getProgresoPorTarea(tareaId) {
+    return await Progreso.find({ tareaId })
+      .populate("tareaId", "titulo fechaEntrega")
+      .populate("usuarioId", "nombre correo");
   }
 
-  async deleteProgreso(id) {
+  async deleteRegistro(id) {
     return await Progreso.findByIdAndDelete(id);
   }
 }
