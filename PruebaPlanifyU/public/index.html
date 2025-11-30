@@ -85,13 +85,15 @@
     <h2>PlanifyU Dashboard</h2>
 
     <!-- Saludo -->
-    
+
 
     <!-- Botón de login (solo cuando NO hay sesión) -->
     <a id="btnLogin" href="login.html" class="btn btn-light btn-sm position-absolute end-0 me-3"
       style="border-radius: 20px; font-weight: 600;">
       <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
     </a>
+
+
 
     <!-- Botón de logout (solo cuando SÍ hay sesión) -->
     <button id="btnLogout" class="btn btn-danger btn-sm position-absolute end-0 me-3 d-none"
@@ -105,7 +107,9 @@
 
     <!-- Saludo -->
     <div class="text-start mb-4">
-      <h1 class="greeting"><p id="saludoUsuario" class="mb-0 mt-1"></p></h1>
+      <h1 class="greeting">
+        <p id="saludoUsuario" class="mb-0 mt-1"></p>
+      </h1>
       <p class="subtext">Bienvenido a tu centro de gestión académica.</p>
     </div>
 
@@ -142,7 +146,7 @@
     <h3 class="fw-bold mb-4" style="color: var(--azul-medio);">Tus opciones</h3>
     <div class="row g-4">
 
-      <!-- Card Admin -->
+      <!-- Card crear usuarios (Admin) -->
       <div class="col-md-4" id="cardAdmin">
         <a href="usuarios.html" class="text-decoration-none text-dark">
           <div class="option-card">
@@ -153,7 +157,7 @@
         </a>
       </div>
 
-      <!-- Card Estudiante -->
+      <!-- Card Ver tareas (Estudiante/Admin) -->
       <div class="col-md-4" id="cardEstudiante">
         <a href="tareas_estudiante.html" class="text-decoration-none text-dark">
           <div class="option-card">
@@ -164,7 +168,7 @@
         </a>
       </div>
 
-      <!-- Card Profesor -->
+      <!-- Card Asignar tareas individuales|grupales (Profesor/Admin) -->
       <div class="col-md-4" id="cardProfesor">
         <a href="tareas_profesor.html" class="text-decoration-none text-dark">
           <div class="option-card">
@@ -175,9 +179,55 @@
         </a>
       </div>
 
+
+      <!-- Card Crear Grupos (Profesor/Admin) -->
+      <div class="col-md-4" id="cardGrupos">
+        <a href="grupos_profesor.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" class="option-icon">
+            <h5 class="fw-bold">Crear Grupos</h5>
+            <p>Organiza estudiantes en grupos y gestiona su distribución.</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Card Ver Mis Grupos (solo estudiantes) d-none-->
+      <div class="col-md-4" id="cardGruposEstudiante">
+        <a href="grupos_estudiante.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/4144/4144330.png" class="option-icon">
+            <h5 class="fw-bold">Mis Grupos</h5>
+            <p>Consulta los grupos a los que perteneces en este espacio.</p>
+          </div>
+        </a>
+      </div>
+
+
+      <!-- Card Eventos (visible para todos los roles logueados) -->
+      <div class="col-md-4" id="cardEventos">
+        <a href="eventos.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/1827/1827379.png" class="option-icon">
+            <h5 class="fw-bold">Eventos</h5>
+            <p>Consulta y gestiona los próximos eventos académicos.</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Card Configuraciones -->
+      <div class="col-md-4" id="cardConfiguraciones">
+        <a href="configuraciones.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/3524/3524636.png" class="option-icon">
+            <h5 class="fw-bold">Configuraciones</h5>
+            <p>Personaliza tu cuenta: tema, idioma y preferencias generales.</p>
+          </div>
+        </a>
+      </div>
+
+
+
     </div>
-
-
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -192,31 +242,34 @@
     const cardAdmin = document.getElementById("cardAdmin");
     const cardEstudiante = document.getElementById("cardEstudiante");
     const cardProfesor = document.getElementById("cardProfesor");
+    const cardGrupos = document.getElementById("cardGrupos");
+    const cardGruposEstudiante = document.getElementById("cardGruposEstudiante");
+    const cardEventos = document.getElementById("cardEventos");
+
+
 
     if (usuario) {
-      // Mostrar saludo
-      if (saludo) {
-        saludo.textContent = `¡Hola, ${usuario.nombre}! 👋`;
-      }
+      saludo.textContent = `¡Hola, ${usuario.nombre}! 👋`;
 
-      // Mostrar botón cerrar sesión, ocultar login
-      if (btnLogin) btnLogin.classList.add("d-none");
-      if (btnLogout) btnLogout.classList.remove("d-none");
+      btnLogin.classList.add("d-none");
+      btnLogout.classList.remove("d-none");
 
-      // Control de qué cards ve cada rol
       if (usuario.rol === "admin") {
-        // Admin ve todo
-      } else if (usuario.rol === "profesor") {
-        // Profesor solo ve su parte
-        if (cardAdmin) cardAdmin.classList.add("d-none");
-        // Puedes decidir si el profe ve o no la parte estudiante:
-        if (cardEstudiante) cardEstudiante.classList.add("d-none");
-      } else if (usuario.rol === "estudiante") {
-        // Estudiante solo ve sus tareas
-        if (cardAdmin) cardAdmin.classList.add("d-none");
-        if (cardProfesor) cardProfesor.classList.add("d-none");
+        // Admin ve todo, incluimos cardGrupos
       }
-    } else {
+      else if (usuario.rol === "profesor") {
+        cardAdmin.classList.add("d-none");
+        cardEstudiante.classList.add("d-none");
+        // cardGrupos es visible
+      }
+      else if (usuario.rol === "estudiante") {
+        cardAdmin.classList.add("d-none");
+        cardProfesor.classList.add("d-none");
+        cardGrupos.classList.add("d-none");
+        cardGruposEstudiante.classList.remove("d-none");
+      }
+    }
+    else {
       // No hay sesión
       if (saludo) {
         saludo.textContent = "Bienvenido, inicia sesión para ver tu panel.";

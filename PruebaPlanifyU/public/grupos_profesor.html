@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Grupos</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --azul-fuerte: #001f8d;
+            --azul-medio: #2364d2;
+            --celeste: #dce9ff;
+            --magenta: #ff2fa0;
+        }
+
+        body {
+            background: #f4f6fb;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .header-bar {
+            background: var(--azul-fuerte);
+            padding: 15px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+        }
+
+        .card-form {
+            border-radius: 18px;
+            background: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+            padding: 25px;
+        }
+
+        .list-group-item {
+            border: none;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+            background: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header-bar">
+        <h2>📘 Crear Grupos</h2>
+    </div>
+
+    <div class="container mt-4">
+
+        <!-- FORMULARIO -->
+        <div class="card-form mb-4">
+            <h4 class="mb-3" style="color: var(--azul-fuerte); font-weight:bold;">Nuevo Grupo</h4>
+
+            <div class="mb-3">
+                <label class="form-label">Nombre del grupo</label>
+                <input id="nombreGrupo" type="text" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <textarea id="descripcionGrupo" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Seleccionar estudiantes</label>
+                <select id="selectEstudiantes" class="form-select" multiple size="8"></select>
+                <small class="text-muted">Usa CTRL / CMD para seleccionar varios.</small>
+            </div>
+
+            <button class="btn btn-primary w-100" onclick="crearGrupo()"
+                style="background: var(--azul-medio); border:none;">Crear Grupo</button>
+        </div>
+
+        <!-- LISTA -->
+        <h4 class="fw-bold mb-3" style="color: var(--azul-medio);">Grupos creados</h4>
+        <ul id="listaGrupos" class="list-group"></ul>
+
+    </div>
+
+    <script>
+        const API_USUARIOS = "/api/auth/estudiantes";
+        const API_GRUPOS = "/api/grupos";
+
+        async function cargarEstudiantes() {
+            const res = await fetch(API_USUARIOS);
+            const data = await res.json();
+
+            const estudiantes = data.filter(u => u.rol === "estudiante");
+            const select = document.getElementById("selectEstudiantes");
+
+            estudiantes.forEach(e => {
+                const opt = document.createElement("option");
+                opt.value = e._id;
+                opt.textContent = `${e.nombre} (${e.correo})`;
+                select.appendChild(opt);
+            });
+        }
+
+        async function crearGrupo() {
+            const nombre = document.getElementById("nombreGrupo").value;
+            const descripcion = document.getElementById("descripcionGrupo").value;
+            const select = document.getElementById("selectEstudiantes");
+
+            const estudiantesSeleccionados =
+                Array.from(select.selectedOptions).map(opt => opt.value);
+
+            if (!nombre || estudiantesSeleccionados.length === 0) {
+                alert("Debe ingresar un nombre y seleccionar estudiantes.");
+                return;
+            }
+
+            const data = {
+                nombre,
+                descripcion,
+                estudiantes: estudiantesSeleccionados
+            };
+
+            const res = await fetch(API_GRUPOS, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                alert("Grupo creado.");
+                cargarGrupos();
+            }
+        }
+
+        async function cargarGrupos() {
+            const res = await fetch(API_GRUPOS);
+            const grupos = await res.json();
+
+            const lista = document.getElementById("listaGrupos");
+            lista.innerHTML = "";
+
+            grupos.forEach(g => {
+                const li = document.createElement("li");
+                li.className = "list-group-item";
+
+                li.innerHTML = `
+                    <strong>${g.nombre}</strong> — ${g.descripcion || "Sin descripción"}<br>
+                    <small><b>Estudiantes:</b> ${g.estudiantes.map(e => e.nombre).join(", ")}</small>
+                `;
+
+                lista.appendChild(li);
+            });
+        }
+
+        cargarEstudiantes();
+        cargarGrupos();
+    </script>
+
+</body>
+
+</html>

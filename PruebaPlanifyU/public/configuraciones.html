@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuraciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --azul-fuerte: #001f8d;
+            --azul-medio: #2364d2;
+            --celeste: #dce9ff;
+            --magenta: #ff2fa0;
+        }
+
+        body {
+            background-color: var(--celeste);
+        }
+
+        .card-config {
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        /* Tema oscuro aplicado por clase en body */
+        body.tema-oscuro {
+            background-color: #121212;
+            color: #f5f5f5;
+        }
+
+        body.tema-oscuro .card {
+            background-color: #1e1e1e;
+            color: #f5f5f5;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--azul-fuerte);">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">PlanifyU</a>
+            <div class="d-flex">
+                <button id="btnLogout" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="card card-config">
+        <div class="card-body">
+            <h3 class="card-title mb-3">Configuraciones</h3>
+
+            <h5>Datos del usuario</h5>
+            <p id="infoUsuario" class="mb-4"></p>
+
+            <h5>Preferencias</h5>
+
+            <div class="mb-3">
+                <label for="selectTema" class="form-label">Tema</label>
+                <select id="selectTema" class="form-select">
+                    <option value="claro">Claro</option>
+                    <option value="oscuro">Oscuro</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="selectIdioma" class="form-label">Idioma</label>
+                <select id="selectIdioma" class="form-select">
+                    <option value="es">Español</option>
+                    <option value="en">Inglés</option>
+                </select>
+            </div>
+
+            <button id="btnGuardar" class="btn btn-primary">Guardar cambios</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:5000";
+
+        const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+        // Si no hay usuario logueado, mandar a login
+        if (!usuario) {
+            window.location.href = "login.html";
+        }
+
+        const infoUsuario = document.getElementById("infoUsuario");
+        const selectTema = document.getElementById("selectTema");
+        const selectIdioma = document.getElementById("selectIdioma");
+        const btnGuardar = document.getElementById("btnGuardar");
+        const btnLogout = document.getElementById("btnLogout");
+
+        // Mostrar info del usuario (tomada de localStorage)
+        infoUsuario.innerHTML = `
+            <ul class="list-group">
+                <li class="list-group-item"><strong>Nombre:</strong> ${usuario.nombre || ""}</li>
+                <li class="list-group-item"><strong>Correo:</strong> ${usuario.correo || ""}</li>
+                <li class="list-group-item"><strong>Rol:</strong> ${usuario.rol || ""}</li>
+            </ul>
+            `;
+
+        // Cerrar sesión
+        if (btnLogout) {
+            btnLogout.addEventListener("click", () => {
+                localStorage.removeItem("usuario");
+                window.location.href = "login.html";
+            });
+        }
+
+        // Cargar configuración desde el backend
+        async function cargarConfiguracion() {
+            try {
+                const res = await fetch(`${API_BASE}/api/configuraciones/usuario/${usuario.id}`);
+                if (!res.ok) {
+                    throw new Error("Error al obtener configuración");
+                }
+                const data = await res.json();
+
+                // data.tema y data.idioma vienen de la colección configuraciones
+                selectTema.value = data.tema || "claro";
+                selectIdioma.value = data.idioma || "es";
+
+                aplicarTema(selectTema.value);
+            } catch (err) {
+                console.error(err);
+                // si hay error, usamos valores por defecto
+                selectTema.value = "claro";
+                selectIdioma.value = "es";
+                aplicarTema("claro");
+            }
+        }
+
+        // Guardar configuración en backend
+        async function guardarConfiguracion() {
+            const body = {
+                tema: selectTema.value,
+                idioma: selectIdioma.value
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/configuraciones/usuario/${usuario.id}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (!res.ok) {
+                    throw new Error("Error al guardar configuración");
+                }
+
+                const data = await res.json();
+                aplicarTema(data.tema);
+
+                alert("Configuración guardada correctamente");
+            } catch (err) {
+                console.error(err);
+                alert("Ocurrió un error al guardar la configuración");
+            }
+        }
+
+        // Aplicar tema en la página
+        function aplicarTema(tema) {
+            if (tema === "oscuro") {
+                document.body.classList.add("tema-oscuro");
+            } else {
+                document.body.classList.remove("tema-oscuro");
+            }
+        }
+
+        btnGuardar.addEventListener("click", guardarConfiguracion);
+
+        cargarConfiguracion();
+    </script>
+</body>
+
+</html>

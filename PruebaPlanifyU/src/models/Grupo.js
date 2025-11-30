@@ -14,7 +14,7 @@ const grupoSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Usuario",
-        required: true
+        required: false
       }
     ]
   },

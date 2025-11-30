@@ -13,6 +13,10 @@ const usuarioRoutes = require('./routes/usuarioRoutes');
 const tareaRoutes = require('./routes/tareaRoutes');
 const progresoRoutes = require('./routes/progresoRoutes');
 const grupoRoutes = require('./routes/grupoRoutes');
+const eventoRoutes = require('./routes/eventoRoutes');
+const configuracionRoutes = require('./routes/configuracionRoutes');
+
+
 console.log('Rutas cargadas: /api/usuarios, /api/tareas, /api/progreso');
 
 
@@ -41,6 +45,9 @@ app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/tareas', tareaRoutes);
 app.use('/api/progreso', progresoRoutes);
 app.use('/api/grupos', grupoRoutes);
+app.use('/api/eventos', eventoRoutes); 
+app.use('/api/configuraciones', configuracionRoutes);
+
 
 const PORT = process.env.PORT || 5000;
 
