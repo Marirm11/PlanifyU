@@ -16,3 +16,11 @@ En Mongo tenemos la base de datos PruebaPlanifyU con 8 colecciones, las cuales s
     - recordatorios
     - tareas 
     - usuarios
+
+# Estructura general utilizada
+    - Frontend: HTML5, CSS3 y Bootstrap 5.  
+    - Backend: Node.js y Express.js.  
+    - Base de datos: MongoDB administrado con 
+MongoDB Compass.  
+    - Herramientas de apoyo: Visual Studio Code 
+    (entorno de desarrollo) y Postman (pruebas de API). 
