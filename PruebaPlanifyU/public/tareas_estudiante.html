@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tareas del Estudiante</title>
 
+    <!-- Bootstrap e íconos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <style>
+        /* Paleta de colores */
         :root {
             --azul-fuerte: #001f8d;
             --azul-medio: #2364d2;
@@ -17,12 +19,13 @@
             --magenta: #ff2fa0;
         }
 
+        /* Fondo general */
         body {
             background: #f3f6fc;
             font-family: "Segoe UI", sans-serif;
         }
 
-        /* Header */
+        /* Header principal */
         .header-bar {
             background: var(--azul-fuerte);
             padding: 15px;
@@ -46,6 +49,7 @@
             transition: 0.2s ease;
         }
 
+        /* Animación al pasar encima */
         .task-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 25px rgba(0, 0, 0, .14);
@@ -61,6 +65,7 @@
             color: #444;
         }
 
+        /* Etiquetas visuales */
         .badge-prioridad {
             padding: 8px 12px;
             border-radius: 12px;
@@ -75,7 +80,7 @@
             padding: 8px 12px;
         }
 
-        /* Prioridades */
+        /* Colores según prioridad */
         .p-alta {
             background: #ff375f;
         }
@@ -88,31 +93,64 @@
         .p-baja {
             background: #52d15a;
         }
+
+        /* Footer */
+        footer {
+            background: var(--azul-fuerte);
+            color: white;
+            padding: 25px 0;
+            margin-top: 60px;
+            text-align: center;
+            box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #dce9ff;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--magenta);
+        }
     </style>
 
 </head>
 
 <body>
 
-    <!-- Encabezado -->
+    <!-- Encabezado superior con acceso a Inicio -->
     <div class="header-bar text-center mb-4">
-        <h2><i class="bi bi-list-check"></i> Mis Tareas</h2>
+        <a class="navbar-brand" href="index.html">Inicio</a>
+        <h2>📝 Mis Tareas</h2>
     </div>
 
+    <!-- Contenedor de tarjetas -->
     <div class="container">
         <div id="tareasContainer" class="mt-3"></div>
     </div>
 
+    <!-- Footer -->
+    <footer>
+        <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+        <div>
+            <a href="#">Términos</a> |
+            <a href="#">Privacidad</a> |
+            <a href="#">Soporte</a>
+        </div>
+    </footer>
+
     <script>
-        // Obtener usuario logueado
+        /* Obtener usuario actual desde localStorage */
         const usuario = JSON.parse(localStorage.getItem("usuario"));
 
+        // Redirigir si no está logueado
         if (!usuario) {
             alert("Debe iniciar sesión");
             window.location.href = "login.html";
         }
 
-        // Cargar tareas del estudiante
+        /* Cargar tareas asignadas al estudiante */
         async function cargarTareas() {
             const res = await fetch(`/api/tareas/usuario/${usuario.id}`);
             const tareas = await res.json();
@@ -120,6 +158,7 @@
             const container = document.getElementById("tareasContainer");
             container.innerHTML = "";
 
+            // Si no tiene tareas aún
             if (tareas.length === 0) {
                 container.innerHTML = `
                     <div class="alert alert-info mt-4 text-center">
@@ -129,11 +168,14 @@
                 return;
             }
 
+            /* Crear tarjeta por cada tarea */
             tareas.forEach(t => {
+                // Definir estilo según prioridad
                 const prioridadClass =
                     t.prioridad === "alta" ? "p-alta" :
-                    t.prioridad === "media" ? "p-media" : "p-baja";
+                        t.prioridad === "media" ? "p-media" : "p-baja";
 
+                // Crear tarjeta HTML
                 const card = document.createElement("div");
                 card.className = "task-card mb-4";
 
@@ -171,7 +213,7 @@
             });
         }
 
-        // Marcar tarea como completada
+        /* Marcar como completada en el servidor */
         async function marcarCompletada(tareaId) {
             try {
                 const res = await fetch(`/api/tareas/${tareaId}`, {
@@ -185,15 +227,17 @@
                 }
 
                 alert("Tarea marcada como completada 🎉");
-                cargarTareas(); // refrescar lista
+                cargarTareas(); // Actualizar vista
             } catch (err) {
                 console.error(err);
                 alert("Hubo un problema al marcar la tarea como completada");
             }
         }
 
+        // Cargar lista al iniciar
         cargarTareas();
     </script>
 
 </body>
+
 </html>

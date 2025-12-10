@@ -1,12 +1,14 @@
 const Configuracion = require('../models/Configuracion');
 
 class ConfiguracionService {
-  // Devuelve la config de un usuario; si no existe, la crea con valores por defecto
+
+  // Busca la configuración del usuario;
   async getOrCreateByUsuario(usuarioId) {
     let config = await Configuracion
       .findOne({ usuarioId })
       .populate('usuarioId', 'nombre correo rol');
 
+    // Si no hay configuración, se crea y luego se vuelve a popular
     if (!config) {
       config = await Configuracion.create({ usuarioId });
       config = await config.populate('usuarioId', 'nombre correo rol');
@@ -15,7 +17,7 @@ class ConfiguracionService {
     return config;
   }
 
-  // Actualizar tema e idioma de un usuario
+  // Actualiza las propiedades de tema de la configuración del usuario
   async updateByUsuario(usuarioId, data) {
     const updateData = {};
 
@@ -24,9 +26,9 @@ class ConfiguracionService {
 
     const config = await Configuracion
       .findOneAndUpdate(
-        { usuarioId },
+        { usuarioId }, 
         updateData,
-        { new: true, upsert: true } // si no existe, la crea
+        { new: true, upsert: true }
       )
       .populate('usuarioId', 'nombre correo rol');
 

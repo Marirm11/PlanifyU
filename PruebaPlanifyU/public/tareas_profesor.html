@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tareas - Profesor</title>
 
+    <!-- Librerías Bootstrap e iconos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <style>
+        /* Paleta de colores principal */
         :root {
             --azul-fuerte: #001f8d;
             --azul-medio: #2364d2;
@@ -17,12 +19,13 @@
             --magenta: #ff2fa0;
         }
 
+        /* Estilo general */
         body {
             background: #f3f6fc;
             font-family: "Segoe UI", sans-serif;
         }
 
-        /* Header */
+        /* Encabezado superior */
         .header-bar {
             background: var(--azul-fuerte);
             padding: 15px;
@@ -36,7 +39,7 @@
             color: var(--magenta);
         }
 
-        /* Card */
+        /* Tarjeta del formulario */
         .card-form {
             border-radius: 18px;
             background: white;
@@ -50,6 +53,7 @@
             font-weight: bold;
         }
 
+        /* Inputs del formulario */
         .form-control,
         .form-select {
             border-radius: 12px;
@@ -57,6 +61,7 @@
             border: 1px solid #d8d8d8;
         }
 
+        /* Botón principal */
         .btn-primary {
             background: var(--azul-medio);
             border: none;
@@ -69,7 +74,7 @@
             background: var(--azul-fuerte);
         }
 
-        /* Lista */
+        /* Estilo de la lista de tareas ya creadas */
         #listaTareas .list-group-item {
             background: white;
             border: none;
@@ -89,29 +94,39 @@
             color: var(--azul-fuerte);
         }
 
-        /* Alerta */
-        #alertaExito {
-            border-radius: 12px;
-            font-weight: 600;
+        /* Footer */
+        footer {
+            background: var(--azul-fuerte);
+            color: white;
+            padding: 25px 0;
+            margin-top: 60px;
+            text-align: center;
+            box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #dce9ff;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--magenta);
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Encabezado -->
+    <!-- Barra superior con título y opción a Inicio -->
     <div class="header-bar text-center mb-4">
-        <h2><i class="bi bi-journal-text"></i> Asignar Tareas</h2>
+        <a class="navbar-brand" href="index.html">Inicio</a>
+        <h2>✍🏼 Asignar Tareas</h2>
     </div>
 
     <div class="container">
 
-        <!-- ALERTA -->
-        <div id="alertaExito" class="alert alert-success text-center d-none">
-            ✔️ Tarea asignada correctamente
-        </div>
-
-        <!-- FORMULARIO -->
+        <!-- FORMULARIO DE CREACIÓN DE TAREAS -->
         <div class="card-form mb-5">
             <h4 class="mb-3">Crear Tarea para un Estudiante</h4>
 
@@ -149,29 +164,80 @@
                 </select>
             </div>
 
+            <!-- Botón asignar -->
             <button class="btn btn-primary w-100" onclick="asignarTarea()">Asignar Tarea</button>
         </div>
 
-        <!-- LISTA -->
+        <!-- LISTA DE TAREAS ASIGNADAS -->
         <h3 class="fw-bold mb-3" style="color: var(--azul-fuerte);">Tareas asignadas</h3>
         <ul id="listaTareas" class="list-group"></ul>
 
     </div>
 
+    <!-- CONTENEDOR TOAST -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastBootstrap" class="toast align-items-center text-white border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i id="toastIcon" class="bi"></i>
+                    <span id="toastMensaje"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+        <div>
+            <a href="#">Términos</a> |
+            <a href="#">Privacidad</a> |
+            <a href="#">Soporte</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        /* Endpoints utilizados */
         const API_GRUPOS = "/api/grupos";
         const API_TAREAS_GRUPO = "/api/tareas/grupo";
         const API_TAREAS = "/api/tareas";
 
+        /* Notificación Toast reutilizable */
+        function mostrarToast(mensaje, tipo = "success") {
+            const toastEl = document.getElementById("toastBootstrap");
+            const toastBody = document.getElementById("toastMensaje");
+            const toastIcon = document.getElementById("toastIcon");
 
-        // Cargar estudiantes
+            toastBody.textContent = mensaje;
+
+            // Reset de estilos anteriores
+            toastEl.classList.remove("bg-success", "bg-danger", "bg-warning");
+            toastIcon.className = "bi";
+
+            // Tipos visuales
+            if (tipo === "error") {
+                toastEl.classList.add("bg-danger");
+                toastIcon.classList.add("bi-x-circle-fill");
+            } else if (tipo === "warn") {
+                toastEl.classList.add("bg-warning");
+                toastIcon.classList.add("bi-exclamation-triangle-fill");
+            } else {
+                toastEl.classList.add("bg-success");
+                toastIcon.classList.add("bi-check-circle-fill");
+            }
+
+            new bootstrap.Toast(toastEl).show();
+        }
+
+        /* Cargar estudiantes disponibles */
         async function cargarEstudiantes() {
-            const res = await fetch('/api/auth/estudiantes'); // o el que corresponda
-
+            const res = await fetch('/api/auth/estudiantes');
             const estudiantes = (await res.json()).filter(u => u.rol === "estudiante");
-
             const select = document.getElementById("selectEstudiante");
+
             estudiantes.forEach(e => {
                 const opt = document.createElement("option");
                 opt.value = e._id;
@@ -179,12 +245,9 @@
                 select.appendChild(opt);
             });
         }
-
-
         cargarEstudiantes();
 
-
-        // Cargar grupos
+        /* Cargar lista de grupos */
         async function cargarGrupos() {
             const res = await fetch(API_GRUPOS);
             const grupos = await res.json();
@@ -198,7 +261,7 @@
             });
         }
 
-        // Crear tarea
+        /* Crear tarea (individual o por grupo) */
         async function asignarTarea() {
             const usuarioId = document.getElementById("selectEstudiante").value;
             const grupoId = document.getElementById("grupo").value;
@@ -207,23 +270,18 @@
             const fechaEntrega = document.getElementById("fechaEntrega").value;
             const prioridad = document.getElementById("prioridad").value;
 
+            // Validación campos obligatorios
             if (!titulo || !fechaEntrega) {
-                alert("Debe completar los campos obligatorios.");
+                mostrarToast("Debe completar los campos obligatorios.", "warn");
                 return;
             }
 
-            const data = {
-                titulo,
-                descripcion,
-                fechaEntrega,
-                estado: "pendiente",
-                prioridad
-            };
+            // Datos base de la tarea
+            const data = { titulo, descripcion, fechaEntrega, estado: "pendiente", prioridad };
 
-            // 1) Si hay estudiante seleccionado → tarea individual
+            // Si se eligió un estudiante específico
             if (usuarioId) {
                 data.usuarioId = usuarioId;
-
                 const res = await fetch(API_TAREAS, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -231,16 +289,16 @@
                 });
 
                 if (res.ok) {
-                    mostrarAlerta();
+                    mostrarToast("Tarea asignada correctamente");
                     limpiarFormulario();
                     cargarTareas();
                 } else {
-                    alert("Error al asignar la tarea individual");
+                    mostrarToast("Error al asignar la tarea individual", "error");
                 }
                 return;
             }
 
-            // 2) Si no hay estudiante pero sí grupo → tareas grupales
+            // Si se elige un grupo
             if (grupoId) {
                 const res = await fetch(`${API_TAREAS_GRUPO}/${grupoId}`, {
                     method: "POST",
@@ -249,33 +307,27 @@
                 });
 
                 if (res.ok) {
-                    mostrarAlerta();
+                    mostrarToast("Tarea asignada correctamente");
                     limpiarFormulario();
                     cargarTareas();
                 } else {
-                    alert("Error al asignar la tarea al grupo");
+                    mostrarToast("Error al asignar la tarea al grupo", "error");
                 }
                 return;
             }
 
-            // 3) Si no seleccionó nada
-            alert("Debes seleccionar un estudiante o un grupo para asignar la tarea.");
+            // Si no escogió ni estudiante ni grupo
+            mostrarToast("Debes seleccionar un estudiante o un grupo para asignar la tarea.", "warn");
         }
 
-
-        function mostrarAlerta() {
-            const alerta = document.getElementById("alertaExito");
-            alerta.classList.remove("d-none");
-            setTimeout(() => alerta.classList.add("d-none"), 2000);
-        }
-
+        /* Limpia los campos del formulario */
         function limpiarFormulario() {
             document.getElementById("titulo").value = "";
             document.getElementById("descripcion").value = "";
             document.getElementById("fechaEntrega").value = "";
         }
 
-        // Mostrar tareas
+        /* Cargar lista de tareas asignadas */
         async function cargarTareas() {
             const res = await fetch("/api/tareas");
             const tareas = await res.json();
@@ -286,25 +338,24 @@
             tareas.forEach(t => {
                 const li = document.createElement("li");
                 li.className = "list-group-item";
-
-li.innerHTML = `
-    <strong>${t.titulo}</strong>
-    — ${new Date(t.fechaEntrega).toLocaleDateString()}
-    — <em>${t.prioridad}</em>
-    <br>
-    Asignado a: ${
-        t.usuarioId?.nombre
-          ? t.usuarioId.nombre
-          : t.grupoId?.nombreGrupo
-            ? `Grupo: ${t.grupoId.nombreGrupo}`
-            : "Desconocido"
-    }
-`;
-
+                
+                li.innerHTML = `
+                    <strong>${t.titulo}</strong>
+                    — ${new Date(t.fechaEntrega).toLocaleDateString()}
+                    — <em>${t.prioridad}</em>
+                    <br>
+                    Asignado a: ${t.usuarioId?.nombre
+                        ? t.usuarioId.nombre
+                        : t.grupoId?.nombreGrupo
+                            ? `Grupo: ${t.grupoId.nombreGrupo}`
+                            : "Desconocido"
+                    }
+                `;
                 lista.appendChild(li);
             });
         }
 
+        // Inicializar carga de datos
         cargarGrupos();
         cargarTareas();
     </script>

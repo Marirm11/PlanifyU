@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recordatorios</title>
+
+    <!-- Bootstrap y Iconos -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* Paleta de colores principal */
+        :root {
+            --azul-fuerte: #001f8d;
+            --azul-medio: #2364d2;
+            --celeste: #dce9ff;
+            --magenta: #ff2fa0;
+        }
+
+        body {
+            background: #f4f6fb;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* Encabezado */
+        .header-bar {
+            background: var(--azul-fuerte);
+            padding: 15px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+        }
+
+        /* Estilos generales de la página */
+        .page-content {
+            padding: 1.5rem 0 2.5rem 0;
+        }
+
+        /* Tarjeta del formulario */
+        .form-card {
+            background: white;
+            border-radius: 18px;
+            padding: 1.3rem 1.5rem;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .form-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--azul-fuerte);
+            margin-bottom: 0.8rem;
+        }
+
+        /* Botón guardado principal */
+        .btn-main {
+            background: var(--azul-medio);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 999px;
+            padding-inline: 1.3rem;
+        }
+
+        .btn-main:hover {
+            background: var(--azul-fuerte);
+        }
+
+        /* Botón secundario */
+        .btn-outline-light-custom {
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            font-size: 0.86rem;
+        }
+
+        .btn-outline-light-custom:hover {
+            background: #e5e7eb;
+        }
+
+        /* Tarjeta individual de recordatorio */
+        .recordatorio-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .recordatorio-title {
+            font-weight: 700;
+            color: var(--azul-fuerte);
+        }
+
+        /* Badges de estado */
+        .badge-estado {
+            border-radius: 999px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Badge pendiente */
+        .badge-pendiente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Badge completado */
+        .badge-completado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        /* Estado vacío cuando no hay recordatorios */
+        .empty-state {
+            text-align: center;
+            padding: 1.8rem 1rem;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .empty-state i {
+            font-size: 2.2rem;
+            color: #d1d5db;
+            margin-bottom: 0.6rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--azul-fuerte);
+            color: white;
+            padding: 25px 0;
+            margin-top: 60px;
+            text-align: center;
+            box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #dce9ff;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--magenta);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Encabezado superior -->
+    <div class="header-bar text-center mb-4">
+        <a class="navbar-brand" href="index.html">Inicio</a>
+        <h2>📚 Mis Recordatorios</h2>
+    </div>
+
+    <div class="container page-content">
+        <div class="row g-4">
+
+            <!-- Formulario para crear o editar recordatorios -->
+            <div class="col-lg-4">
+                <div class="form-card">
+                    <div class="form-title" id="tituloFormulario">
+                        Crear nuevo recordatorio
+                    </div>
+
+                    <form id="formRecordatorio">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Título</label>
+                            <input type="text" id="titulo" class="form-control"
+                                placeholder="Ej: Examen de Bases de Datos" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Descripción</label>
+                            <textarea id="descripcion" class="form-control" rows="3"
+                                placeholder="Detalles adicionales del recordatorio"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Fecha</label>
+                            <input type="date" id="fecha" class="form-control">
+                        </div>
+
+                        <!-- Botones Guardar / Cancelar edición -->
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button type="submit" class="btn btn-main" id="btnGuardar"> Guardar </button>
+
+                            <button type="button" class="btn btn-outline-light-custom d-none" id="btnCancelarEdicion">
+                                Cancelar edición
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Contenedor de todos los recordatorios -->
+            <div class="col-lg-8">
+                <div id="recordatoriosContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastBootstrap" class="toast align-items-center text-white border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i id="toastIcon" class="bi"></i>
+                    <span id="toastMensaje"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+        <div>
+            <a href="#">Términos</a> |
+            <a href="#">Privacidad</a> |
+            <a href="#">Soporte</a>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Toasts -->
+    <script>
+        function toast(msg, tipo = "success") {
+            const el = document.getElementById("toastBootstrap");
+            const msgEl = document.getElementById("toastMensaje");
+            const icon = document.getElementById("toastIcon");
+
+            msgEl.textContent = msg;
+
+            /* Limpiar clases previas */
+            el.classList.remove("bg-success", "bg-danger", "bg-warning");
+            icon.className = "bi";
+
+            /* Cambiar color e icono según tipo */
+            if (tipo === "error") {
+                el.classList.add("bg-danger");
+                icon.classList.add("bi-x-circle-fill");
+            } else if (tipo === "warn") {
+                el.classList.add("bg-warning");
+                icon.classList.add("bi-exclamation-triangle-fill");
+            } else {
+                el.classList.add("bg-success");
+                icon.classList.add("bi-check-circle-fill");
+            }
+            new bootstrap.Toast(el).show();
+        }
+    </script>
+
+    <script>
+        /* Verificar si el usuario está logueado y tiene permisos */
+        const usuario = JSON.parse(localStorage.getItem("usuario"));
+        if (!usuario) {
+            toast("Debe iniciar sesión", "error");
+            setTimeout(() => location.href = "login.html", 1200);
+        } else if (usuario.rol !== "estudiante" && usuario.rol !== "admin") {
+            toast("No tiene permisos", "error");
+            setTimeout(() => location.href = "index.html", 1200);
+        }
+
+        /* Variables globales para edición y acceso DOM */
+        let editandoId = null;
+
+        const form = document.getElementById("formRecordatorio");
+        const tituloInput = document.getElementById("titulo");
+        const descripcionInput = document.getElementById("descripcion");
+        const fechaInput = document.getElementById("fecha");
+        const tituloFormulario = document.getElementById("tituloFormulario");
+        const btnGuardar = document.getElementById("btnGuardar");
+        const btnCancelarEdicion = document.getElementById("btnCancelarEdicion");
+        const container = document.getElementById("recordatoriosContainer");
+
+        /* Formatea fecha a un texto legible */
+        function formatearFecha(f) {
+            if (!f) return "Sin fecha";
+            const d = new Date(f);
+            if (isNaN(d)) return "Sin fecha";
+            return d.toLocaleDateString("es-CR", { year: "numeric", month: "short", day: "numeric" });
+        }
+
+        /* Reinicia el formulario para nuevo registro */
+        function resetFormulario() {
+            editandoId = null;
+            form.reset();
+            tituloFormulario.textContent = "Crear nuevo recordatorio";
+            btnGuardar.innerHTML = '<i class="bi bi-save"></i> Guardar';
+            btnCancelarEdicion.classList.add("d-none");
+        }
+
+        /* Trae todos los recordatorios del usuario desde la API */
+        async function cargarRecordatorios() {
+            try {
+                const res = await fetch(`/api/recordatorios/usuario/${usuario.id}`);
+                const datos = await res.json();
+
+                container.innerHTML = "";
+
+                /* Si no hay recordatorios, mostrar aviso */
+                if (!datos.length) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="bi bi-bell-slash"></i>
+                            <p>No tienes recordatorios todavía.</p>
+                        </div>`;
+                    return;
+                }
+
+                /* Crear tarjeta por cada recordatorio */
+                datos.forEach(r => {
+                    const badge = r.completado
+                        ? `<span class="badge-estado badge-completado">Completado</span>`
+                        : `<span class="badge-estado badge-pendiente">Pendiente</span>`;
+
+                    const card = document.createElement("div");
+                    card.className = "recordatorio-card";
+                    card.innerHTML = `
+                        <div class="recordatorio-icon"><i class="bi bi-bell-fill"></i></div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="recordatorio-title">${r.titulo}</div>
+                                    <div class="recordatorio-desc">${r.descripcion || ""}</div>
+                                </div>
+                                <div class="text-end">
+                                    ${badge}
+                                    <div class="recordatorio-meta mt-1">
+                                        <i class="bi bi-calendar-event"></i> ${formatearFecha(r.fecha)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Acciones: edit, delete, complete -->
+                            <div class="acciones mt-2">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editarRecordatorio('${r._id}')">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </button>
+
+                                <button class="btn btn-sm btn-outline-danger" onclick="eliminarRecordatorio('${r._id}')">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+
+                                ${r.completado
+                            ? `<button class="btn btn-sm btn-outline-secondary" onclick="marcarCompletado('${r._id}', false)">Pendiente</button>`
+                            : `<button class="btn btn-sm btn-success" onclick="marcarCompletado('${r._id}', true)">Hecho</button>`}
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch {
+                toast("Error cargando lista", "error");
+            }
+        }
+
+        /* Evento submit para crear o actualizar recordatorio */
+        form.addEventListener("submit", async e => {
+            e.preventDefault();
+
+            if (!tituloInput.value.trim()) return toast("El título es obligatorio", "warn");
+
+            /* Datos del formulario */
+            const payload = {
+                titulo: tituloInput.value.trim(),
+                descripcion: descripcionInput.value.trim(),
+                usuarioId: usuario.id
+            };
+            if (fechaInput.value) payload.fecha = new Date(fechaInput.value).toISOString();
+
+            let url = "/api/recordatorios";
+            let method = "POST";
+            if (editandoId) {
+                url = `/api/recordatorios/${editandoId}`;
+                method = "PUT";
+            }
+
+            /* Persistencia en la API */
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error();
+
+                toast(editandoId ? "Recordatorio actualizado" : "Recordatorio guardado");
+                resetFormulario();
+                cargarRecordatorios();
+            } catch {
+                toast("No se pudo guardar", "error");
+            }
+        });
+
+        /* Botón cancelar edición */
+        btnCancelarEdicion.addEventListener("click", resetFormulario);
+
+        /* Edita un recordatorio seleccionado */
+        window.editarRecordatorio = async id => {
+            try {
+                const res = await fetch(`/api/recordatorios/${id}`);
+                const r = await res.json();
+
+                editandoId = r._id;
+                tituloInput.value = r.titulo;
+                descripcionInput.value = r.descripcion || "";
+                fechaInput.value = r.fecha ? new Date(r.fecha).toISOString().slice(0, 10) : "";
+
+                /* Cambiar vista del formulario a modo edición */
+                tituloFormulario.textContent = "Editar recordatorio";
+                btnGuardar.innerHTML = '<i class="bi bi-save"></i> Actualizar';
+                btnCancelarEdicion.classList.remove("d-none");
+            } catch {
+                toast("No se puede editar", "error");
+            }
+        };
+
+        /* Elimina un recordatorio */
+        window.eliminarRecordatorio = async id => {
+            toast("Eliminando...", "warn");
+            await fetch(`/api/recordatorios/${id}`, { method: "DELETE" });
+            toast("Recordatorio eliminado");
+            cargarRecordatorios();
+        };
+
+        /* Cambia estado de completado/pendiente */
+        window.marcarCompletado = async (id, estado) => {
+            try {
+                await fetch(`/api/recordatorios/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ completado: estado })
+                });
+                toast(estado ? "Marcado como hecho" : "Marcado como pendiente");
+                cargarRecordatorios();
+            } catch {
+                toast("Error actualizando", "error");
+            }
+        };
+
+        /* Cargar datos al ingresar */
+        cargarRecordatorios();
+    </script>
+
+</body>
+
+</html>

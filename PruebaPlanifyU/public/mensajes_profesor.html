@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Mensajes Profesor</title>
+
+  <!-- Bootstrap e iconos -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+  <style>
+    /* Paleta base */
+    :root {
+      --azul-fuerte: #001f8d;
+      --azul-medio: #2364d2;
+      --celeste: #dce9ff;
+      --magenta: #ff2fa0;
+    }
+
+    body {
+      background: #f4f6fb;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+
+    /* Encabezado */
+    .header-bar {
+      background: var(--azul-fuerte);
+      padding: 15px;
+      color: white;
+      text-align: center;
+      font-weight: 600;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+    }
+
+    .card-form {
+      border-radius: 18px;
+      background: white;
+      border: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      padding: 25px;
+    }
+
+    .mensaje-card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+      border-left: 5px solid var(--azul-medio);
+    }
+
+    .mensaje-title {
+      color: var(--azul-fuerte);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .mensaje-date {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--azul-fuerte);
+      color: white;
+      padding: 25px 0;
+      margin-top: 60px;
+      text-align: center;
+      box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    footer a {
+      color: #dce9ff;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--magenta);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Encabezado -->
+  <div class="header-bar">
+    <a class="navbar-brand" href="index.html">Inicio</a>
+    <h2>📢 Publicar Mensaje</h2>
+  </div>
+
+  <div class="container mt-4">
+
+    <!-- Formulario -->
+    <div class="card-form mb-4">
+      <h4 class="mb-3" style="color: var(--azul-fuerte);">Crear nuevo mensaje</h4>
+
+      <form id="formMensaje" class="mt-2">
+        <div class="mb-3">
+          <label class="form-label">Título</label>
+          <input type="text" id="titulo" class="form-control" placeholder="Ej: Aviso importante" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Contenido</label>
+          <textarea id="contenido" class="form-control" rows="3" placeholder="Escribe el mensaje..."
+            required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-bold"
+          style="background: var(--azul-medio); border:none;">Publicar</button>
+      </form>
+    </div>
+
+    <!-- Lista -->
+    <h4 class="fw-bold mb-3" style="color: var(--azul-medio);">Mis mensajes publicados</h4>
+    <div id="listaMensajes"></div>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toastBootstrap" class="toast align-items-center text-white border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          <i id="toastIcon" class="bi"></i>
+          <span id="toastMensaje"></span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+    <div>
+      <a href="#">Términos</a> |
+      <a href="#">Privacidad</a> |
+      <a href="#">Soporte</a>
+    </div>
+  </footer>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* Toast */
+    function mostrarToast(mensaje, tipo = "success") {
+      const toastEl = document.getElementById("toastBootstrap");
+      const toastBody = document.getElementById("toastMensaje");
+      const toastIcon = document.getElementById("toastIcon");
+
+      toastBody.textContent = mensaje;
+      toastEl.classList.remove("bg-success", "bg-danger", "bg-warning");
+      toastIcon.className = "bi";
+
+      if (tipo === "error") {
+        toastEl.classList.add("bg-danger");
+        toastIcon.classList.add("bi-x-circle-fill");
+      } else if (tipo === "warn") {
+        toastEl.classList.add("bg-warning");
+        toastIcon.classList.add("bi-exclamation-triangle-fill");
+      } else {
+        toastEl.classList.add("bg-success");
+        toastIcon.classList.add("bi-check-circle-fill");
+      }
+
+      new bootstrap.Toast(toastEl).show();
+    }
+
+    /* Usuario actual */
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    /* Validación */
+    if (!usuario || (usuario.rol !== "profesor" && usuario.rol !== "admin")) {
+      mostrarToast("Acceso restringido. Solo profesores o administradores.", "error");
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1500);
+    }
+
+    /* Set ID correcto */
+    const profesorId = usuario.id || usuario._id;
+
+    const lista = document.getElementById("listaMensajes");
+    const form = document.getElementById("formMensaje");
+
+    /* Cargar mensajes solo del usuario que está logueado (profesor o admin) */
+    async function cargarMensajes() {
+      const res = await fetch(`/api/mensajes/profesor/${profesorId}`);
+      const data = await res.json();
+
+      lista.innerHTML = data.length === 0
+        ? `<div class="alert alert-info text-center">No ha publicado mensajes aún.</div>`
+        : data.map(m => `
+          <div class="mensaje-card">
+            <div class="mensaje-title">${m.titulo}</div>
+            <p class="mt-2">${m.contenido}</p>
+            <div class="mensaje-date">
+              <strong>Fecha:</strong> ${new Date(m.fecha).toLocaleString()}
+            </div>
+          </div>
+        `).join("");
+    }
+
+    /* Guardar mensaje */
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const mensaje = {
+        profesorId,
+        titulo: document.getElementById("titulo").value,
+        contenido: document.getElementById("contenido").value
+      };
+
+      const res = await fetch(`/api/mensajes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mensaje)
+      });
+
+      if (res.ok) {
+        form.reset();
+        cargarMensajes();
+        mostrarToast("Mensaje publicado correctamente.");
+      } else {
+        mostrarToast("Error al publicar el mensaje.", "error");
+      }
+    });
+
+    cargarMensajes();
+  </script>
+
+</body>
+
+</html>

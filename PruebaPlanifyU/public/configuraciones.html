@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
+        /* Paleta de colores principal */
         :root {
             --azul-fuerte: #001f8d;
             --azul-medio: #2364d2;
@@ -16,165 +17,313 @@
         }
 
         body {
-            background-color: var(--celeste);
+            background: #ffffff;
+            font-family: "Segoe UI", sans-serif;
         }
 
-        .card-config {
-            max-width: 600px;
+        /* Barra superior de la página */
+        .header-bar {
+            background: var(--azul-fuerte);
+            padding: 15px;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Botón link de inicio */
+        .header-bar .navbar-brand {
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* Contenedor principal de configuraciones */
+        .wrapper-config {
+            max-width: 700px;
             margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid var(--celeste);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
         }
 
-        /* Tema oscuro aplicado por clase en body */
+        /* Títulos de secciones */
+        .section-title {
+            color: var(--azul-fuerte);
+            font-weight: 700;
+            margin-bottom: 15px;
+            border-left: 6px solid var(--azul-medio);
+            padding-left: 10px;
+        }
+
+        /* Caja para mostrar información del usuario */
+        .user-info-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        /* Cada dato de usuario */
+        .info-item {
+            flex: 1 1 30%;
+            min-width: 170px;
+            background: var(--celeste);
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            border-left: 4px solid var(--azul-medio);
+        }
+
+        .info-item strong {
+            color: var(--azul-fuerte);
+        }
+
+        /* Selects personalizados */
+        .form-select {
+            border-radius: 12px;
+            border: 2px solid var(--azul-medio);
+        }
+
+        .form-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(35, 100, 210, 0.3);
+        }
+
+        /* Botón guardar */
+        #btnGuardar {
+            background: var(--azul-fuerte);
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 25px;
+            color: #fff;
+            transition: 0.2s;
+        }
+
+        #btnGuardar:hover {
+            background: var(--azul-medio);
+        }
+
+        /* MODO OSCURO (se activa con clase en body) */
         body.tema-oscuro {
             background-color: #121212;
             color: #f5f5f5;
         }
 
-        body.tema-oscuro .card {
+        body.tema-oscuro .wrapper-config {
             background-color: #1e1e1e;
-            color: #f5f5f5;
+            border-color: #333;
+        }
+
+        body.tema-oscuro .section-title {
+            color: #fff;
+            border-left-color: var(--magenta);
+        }
+
+        body.tema-oscuro .info-item {
+            background-color: #222;
+            border-left-color: var(--magenta);
+        }
+
+        body.tema-oscuro .form-select {
+            border-color: var(--magenta);
+            background: #121212;
+            color: #fff;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--azul-fuerte);
+            color: white;
+            padding: 25px 0;
+            margin-top: 60px;
+            text-align: center;
+            box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #dce9ff;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--magenta);
         }
     </style>
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--azul-fuerte);">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="index.html">PlanifyU</a>
-            <div class="d-flex">
-                <button id="btnLogout" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-            </div>
+
+    <!-- Barra superior -->
+    <div class="header-bar">
+        <a class="navbar-brand" href="index.html">Inicio</a>
+        <h2>🔗 Configuraciones</h2>
+    </div>
+
+    <!-- Sección principal con datos y ajustes -->
+    <div class="wrapper-config">
+
+        <!-- Datos del usuario -->
+        <h4 class="section-title">Datos del usuario</h4>
+        <div id="infoUsuario" class="user-info-box mb-4"></div>
+
+        <!-- Preferencias del sistema -->
+        <h4 class="section-title">Preferencias</h4>
+
+        <!-- Selección de tema -->
+        <div class="mb-3">
+            <label for="selectTema" class="form-label fw-semibold">Tema</label>
+            <select id="selectTema" class="form-select">
+                <option value="claro">Claro</option>
+                <option value="oscuro">Oscuro</option>
+            </select>
         </div>
-    </nav>
 
-    <div class="card card-config">
-        <div class="card-body">
-            <h3 class="card-title mb-3">Configuraciones</h3>
+        <!-- Selección de idioma -->
+        <div class="mb-4">
+            <label for="selectIdioma" class="form-label fw-semibold">Idioma</label>
+            <select id="selectIdioma" class="form-select">
+                <option value="es">Español</option>
+                <option value="en">Inglés</option>
+            </select>
+        </div>
 
-            <h5>Datos del usuario</h5>
-            <p id="infoUsuario" class="mb-4"></p>
+        <!-- Botón para guardar configuración -->
+        <button id="btnGuardar" class="btn mt-2">Guardar cambios</button>
+    </div>
 
-            <h5>Preferencias</h5>
-
-            <div class="mb-3">
-                <label for="selectTema" class="form-label">Tema</label>
-                <select id="selectTema" class="form-select">
-                    <option value="claro">Claro</option>
-                    <option value="oscuro">Oscuro</option>
-                </select>
+    <!-- Toast de notificaciones -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+        <div id="toastMsg" class="toast align-items-center text-white border-0" role="alert">
+            <div class="d-flex">
+                <div id="toastMsgText" class="toast-body"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
-
-            <div class="mb-3">
-                <label for="selectIdioma" class="form-label">Idioma</label>
-                <select id="selectIdioma" class="form-select">
-                    <option value="es">Español</option>
-                    <option value="en">Inglés</option>
-                </select>
-            </div>
-
-            <button id="btnGuardar" class="btn btn-primary">Guardar cambios</button>
         </div>
     </div>
 
+    <!-- Footer informativo -->
+    <footer>
+        <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+        <div>
+            <a href="#">Términos</a> |
+            <a href="#">Privacidad</a> |
+            <a href="#">Soporte</a>
+        </div>
+    </footer>
+
     <script>
+        /* TOASTS */
+        function mostrarToast(mensaje, tipo = "info") {
+            const toastElement = document.getElementById("toastMsg");
+            const toastBody = document.getElementById("toastMsgText");
+            const colores = {
+                success: "bg-success",
+                danger: "bg-danger",
+                warning: "bg-warning text-dark",
+                info: "bg-primary"
+            };
+            toastElement.className = `toast align-items-center text-white border-0 ${colores[tipo] || colores.info}`;
+            toastBody.textContent = mensaje;
+            new bootstrap.Toast(toastElement).show();
+        }
+
+        /* RUTA */
         const API_BASE = "http://localhost:5000";
 
+        /* Obtener usuario de LocalStorage */
         const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-        // Si no hay usuario logueado, mandar a login
+        /* Si no hay usuario, enviar a login */
         if (!usuario) {
+            mostrarToast("Debe iniciar sesión", "danger");
             window.location.href = "login.html";
         }
 
+        /* Referencias a elementos del DOM */
         const infoUsuario = document.getElementById("infoUsuario");
         const selectTema = document.getElementById("selectTema");
         const selectIdioma = document.getElementById("selectIdioma");
         const btnGuardar = document.getElementById("btnGuardar");
         const btnLogout = document.getElementById("btnLogout");
 
-        // Mostrar info del usuario (tomada de localStorage)
+        /* Mostrar datos del usuario en tarjetas */
         infoUsuario.innerHTML = `
-            <ul class="list-group">
-                <li class="list-group-item"><strong>Nombre:</strong> ${usuario.nombre || ""}</li>
-                <li class="list-group-item"><strong>Correo:</strong> ${usuario.correo || ""}</li>
-                <li class="list-group-item"><strong>Rol:</strong> ${usuario.rol || ""}</li>
-            </ul>
-            `;
+            <div class="info-item"><strong>Nombre:</strong> ${usuario.nombre || ""}</div>
+            <div class="info-item"><strong>Correo:</strong> ${usuario.correo || ""}</div>
+            <div class="info-item"><strong>Rol:</strong> ${usuario.rol || ""}</div>
+        `;
 
-        // Cerrar sesión
+        /* Permitir cerrar sesión si existe botón (solo en index) */
         if (btnLogout) {
             btnLogout.addEventListener("click", () => {
                 localStorage.removeItem("usuario");
+                mostrarToast("Sesión cerrada", "info");
                 window.location.href = "login.html";
             });
         }
 
-        // Cargar configuración desde el backend
+        /* Cargar configuraciones guardadas desde backend */
         async function cargarConfiguracion() {
             try {
                 const res = await fetch(`${API_BASE}/api/configuraciones/usuario/${usuario.id}`);
-                if (!res.ok) {
-                    throw new Error("Error al obtener configuración");
-                }
+                if (!res.ok) throw new Error();
                 const data = await res.json();
-
-                // data.tema y data.idioma vienen de la colección configuraciones
+                /* Cargar valores y aplicar tema */
                 selectTema.value = data.tema || "claro";
                 selectIdioma.value = data.idioma || "es";
-
-                aplicarTema(selectTema.value);
-            } catch (err) {
-                console.error(err);
-                // si hay error, usamos valores por defecto
+                aplicarTema(data.tema);
+            } catch {
+                /* Valores por defecto */
                 selectTema.value = "claro";
                 selectIdioma.value = "es";
                 aplicarTema("claro");
             }
         }
 
-        // Guardar configuración en backend
+        /* Guardar cambios de preferencias */
         async function guardarConfiguracion() {
             const body = {
                 tema: selectTema.value,
                 idioma: selectIdioma.value
             };
-
             try {
                 const res = await fetch(`${API_BASE}/api/configuraciones/usuario/${usuario.id}`, {
                     method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(body)
                 });
-
-                if (!res.ok) {
-                    throw new Error("Error al guardar configuración");
-                }
-
+                if (!res.ok) throw new Error();
                 const data = await res.json();
                 aplicarTema(data.tema);
-
-                alert("Configuración guardada correctamente");
-            } catch (err) {
-                console.error(err);
-                alert("Ocurrió un error al guardar la configuración");
+                mostrarToast("Configuración guardada correctamente", "success");
+            } catch {
+                mostrarToast("Ocurrió un error al guardar la configuración", "danger");
             }
         }
 
-        // Aplicar tema en la página
+        /* Activar o quitar el modo oscuro */
         function aplicarTema(tema) {
-            if (tema === "oscuro") {
-                document.body.classList.add("tema-oscuro");
-            } else {
-                document.body.classList.remove("tema-oscuro");
-            }
+            document.body.classList.toggle("tema-oscuro", tema === "oscuro");
         }
 
+        /* Guardar cambios al presionar botón */
         btnGuardar.addEventListener("click", guardarConfiguracion);
 
+        /* Ejecutar carga inicial */
         cargarConfiguracion();
     </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

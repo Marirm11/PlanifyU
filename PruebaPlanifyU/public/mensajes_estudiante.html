@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Mensajes</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Paleta de colores */
+    :root {
+      --azul-fuerte: #001f8d;
+      --azul-medio: #2364d2;
+      --celeste: #dce9ff;
+      --magenta: #ff2fa0;
+    }
+
+    /* Fondo general */
+    body {
+      background: #f4f6fb;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    /* Encabezado */
+    .header-bar {
+      background: var(--azul-fuerte);
+      padding: 15px;
+      color: white;
+      text-align: center;
+      font-weight: 600;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
+    }
+
+    /* Tarjetas de mensajes */
+    .mensaje-card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+      border-left: 5px solid var(--azul-medio);
+    }
+
+    .mensaje-title {
+      color: var(--azul-fuerte);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .mensaje-date {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--azul-fuerte);
+      color: white;
+      padding: 25px 0;
+      margin-top: 60px;
+      text-align: center;
+      box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    footer a {
+      color: #dce9ff;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--magenta);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Encabezado con botón de inicio -->
+  <div class="header-bar">
+    <a class="navbar-brand" href="index.html">Inicio</a>
+    <h2>💬 Mensajes del Profesor</h2>
+  </div>
+
+  <!-- Contenido: lista de mensajes -->
+  <div class="container mt-4">
+    <h4 class="fw-bold mb-3" style="color: var(--azul-medio);">Comunicados recientes</h4>
+    <div id="listaMensajes"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+    <div>
+      <a href="#">Términos</a> |
+      <a href="#">Privacidad</a> |
+      <a href="#">Soporte</a>
+    </div>
+  </footer>
+
+  <script>
+    /* Obtener usuario desde el almacenamiento local */
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    /* Validación: solo estudiantes pueden acceder */
+    if (!usuario || usuario.rol !== "estudiante") {
+      alert("Acceso restringido. Debe iniciar sesión como estudiante.");
+      window.location.href = "login.html";
+    }
+
+    /* Contenedor donde se mostrará la lista */
+    const lista = document.getElementById("listaMensajes");
+
+    /* Cargar mensajes desde la API */
+    async function cargarMensajes() {
+      const res = await fetch(`/api/mensajes/estudiante`);
+      const data = await res.json();
+
+      /* Mostrar mensaje si no hay datos o generar las tarjetas */
+      lista.innerHTML = data.length === 0
+        ? `<div class="alert alert-info text-center">No hay mensajes publicados.</div>`
+        : data.map(m => `
+        <div class="mensaje-card">
+          <div class="mensaje-title">${m.titulo}</div>
+          <p class="mt-2">${m.contenido}</p>
+          <div class="mensaje-date">
+            <strong>Fecha:</strong> ${new Date(m.fecha).toLocaleString()}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Ejecutar carga al iniciar la página */
+    cargarMensajes();
+  </script>
+
+</body>
+
+</html>

@@ -2,19 +2,19 @@ const express = require('express');
 const router = express.Router();
 const eventoController = require('../controllers/eventoController');
 
-// Listar todos los eventos
+// Obtener la lista completa de eventos
 router.get('/', eventoController.getEventos);
 
-// Obtener un evento por id
+// Obtener un solo evento por su ID
 router.get('/:id', eventoController.getEvento);
 
-// Crear evento (admin)
+// Crear nuevo evento
 router.post('/', eventoController.createEvento);
 
-// Actualizar evento
+// Actualizar un evento existente según su ID
 router.put('/:id', eventoController.updateEvento);
 
-// Eliminar evento
+// Eliminar un evento según su ID
 router.delete('/:id', eventoController.deleteEvento);
 
 module.exports = router;

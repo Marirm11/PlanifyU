@@ -7,8 +7,10 @@
     <title>Crear Grupos</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <style>
+        /* Paleta de colores principal */
         :root {
             --azul-fuerte: #001f8d;
             --azul-medio: #2364d2;
@@ -16,11 +18,13 @@
             --magenta: #ff2fa0;
         }
 
+        /* Estilos generales */
         body {
             background: #f4f6fb;
             font-family: 'Segoe UI', sans-serif;
         }
 
+        /* Barra superior */
         .header-bar {
             background: var(--azul-fuerte);
             padding: 15px;
@@ -31,6 +35,7 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
         }
 
+        /* Tarjeta de formulario */
         .card-form {
             border-radius: 18px;
             background: white;
@@ -39,6 +44,7 @@
             padding: 25px;
         }
 
+        /* Estilo de cada grupo en la lista */
         .list-group-item {
             border: none;
             border-radius: 14px;
@@ -46,18 +52,40 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
             background: white;
         }
+
+        /* Footer */
+        footer {
+            background: var(--azul-fuerte);
+            color: white;
+            padding: 25px 0;
+            margin-top: 60px;
+            text-align: center;
+            box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        footer a {
+            color: #dce9ff;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--magenta);
+        }
     </style>
 </head>
 
 <body>
 
+    <!-- Encabezado con botón de regreso -->
     <div class="header-bar">
+        <a class="navbar-brand" href="index.html">Inicio</a>
         <h2>📘 Crear Grupos</h2>
     </div>
 
     <div class="container mt-4">
 
-        <!-- FORMULARIO -->
+        <!-- Formulario para crear un grupo -->
         <div class="card-form mb-4">
             <h4 class="mb-3" style="color: var(--azul-fuerte); font-weight:bold;">Nuevo Grupo</h4>
 
@@ -71,33 +99,93 @@
                 <textarea id="descripcionGrupo" class="form-control" rows="3"></textarea>
             </div>
 
+            <!-- Select con lista de estudiantes -->
             <div class="mb-3">
                 <label class="form-label">Seleccionar estudiantes</label>
                 <select id="selectEstudiantes" class="form-select" multiple size="8"></select>
                 <small class="text-muted">Usa CTRL / CMD para seleccionar varios.</small>
             </div>
 
+            <!-- Botón que llama a crearGrupo() -->
             <button class="btn btn-primary w-100" onclick="crearGrupo()"
                 style="background: var(--azul-medio); border:none;">Crear Grupo</button>
         </div>
 
-        <!-- LISTA -->
+        <!-- Lista de grupos creados -->
         <h4 class="fw-bold mb-3" style="color: var(--azul-medio);">Grupos creados</h4>
         <ul id="listaGrupos" class="list-group"></ul>
 
     </div>
 
+    <!-- Toast para notificaciones -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastBootstrap" class="toast align-items-center text-white border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i id="toastIcon" class="bi"></i>
+                    <span id="toastMensaje"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+        <div>
+            <a href="#">Términos</a> |
+            <a href="#">Privacidad</a> |
+            <a href="#">Soporte</a>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
+        /* TOASTS */
+        function mostrarToast(mensaje, tipo = "success") {
+            const toastEl = document.getElementById("toastBootstrap");
+            const toastBody = document.getElementById("toastMensaje");
+            const toastIcon = document.getElementById("toastIcon");
+
+            toastBody.textContent = mensaje;
+
+            /* Reiniciar estilos antes de aplicar */
+            toastEl.classList.remove("bg-success", "bg-danger", "bg-warning");
+            toastIcon.className = "bi";
+
+            /* Configuración según el tipo de mensaje */
+            if (tipo === "error") {
+                toastEl.classList.add("bg-danger");
+                toastIcon.classList.add("bi-x-circle-fill");
+            } else if (tipo === "warn") {
+                toastEl.classList.add("bg-warning");
+                toastIcon.classList.add("bi-exclamation-triangle-fill");
+            } else {
+                toastEl.classList.add("bg-success");
+                toastIcon.classList.add("bi-check-circle-fill");
+            }
+
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+
+        /* Endpoints usados en la página */
         const API_USUARIOS = "/api/auth/estudiantes";
         const API_GRUPOS = "/api/grupos";
 
+        /* Cargar lista de estudiantes disponibles */
         async function cargarEstudiantes() {
             const res = await fetch(API_USUARIOS);
             const data = await res.json();
 
+            /* Se filtran solo los estudiantes */
             const estudiantes = data.filter(u => u.rol === "estudiante");
             const select = document.getElementById("selectEstudiantes");
 
+            /* Crear option por cada estudiante */
             estudiantes.forEach(e => {
                 const opt = document.createElement("option");
                 opt.value = e._id;
@@ -106,37 +194,46 @@
             });
         }
 
+        /* Crear un nuevo grupo */
         async function crearGrupo() {
             const nombre = document.getElementById("nombreGrupo").value;
             const descripcion = document.getElementById("descripcionGrupo").value;
             const select = document.getElementById("selectEstudiantes");
 
+            /* Obtener ids seleccionados del select */
             const estudiantesSeleccionados =
                 Array.from(select.selectedOptions).map(opt => opt.value);
 
+            /* Validación mínima */
             if (!nombre || estudiantesSeleccionados.length === 0) {
-                alert("Debe ingresar un nombre y seleccionar estudiantes.");
+                mostrarToast("Debe ingresar un nombre y seleccionar estudiantes.", "warn");
                 return;
             }
 
+            /* Datos enviados al backend */
             const data = {
                 nombre,
                 descripcion,
                 estudiantes: estudiantesSeleccionados
             };
 
+            /* Petición para crear grupo */
             const res = await fetch(API_GRUPOS, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(data)
             });
 
+            /* Mostrar mensajes según respuesta */
             if (res.ok) {
-                alert("Grupo creado.");
+                mostrarToast("Grupo creado correctamente");
                 cargarGrupos();
+            } else {
+                mostrarToast("Error al crear el grupo.", "error");
             }
         }
 
+        /* Cargar grupos existentes en la vista */
         async function cargarGrupos() {
             const res = await fetch(API_GRUPOS);
             const grupos = await res.json();
@@ -144,6 +241,7 @@
             const lista = document.getElementById("listaGrupos");
             lista.innerHTML = "";
 
+            /* Mostrar cada grupo como elemento de lista */
             grupos.forEach(g => {
                 const li = document.createElement("li");
                 li.className = "list-group-item";
@@ -157,6 +255,7 @@
             });
         }
 
+        /* Inicializar carga de datos */
         cargarEstudiantes();
         cargarGrupos();
     </script>

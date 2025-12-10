@@ -5,11 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inicio - PlanifyU</title>
+
+  <!-- Bootstrap y Iconos -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
   <style>
-    /* Paleta inspirada en campus virtual */
+    /* Paleta de colores principal */
     :root {
       --azul-fuerte: #001f8d;
       --azul-medio: #2364d2;
@@ -22,7 +24,7 @@
       font-family: 'Segoe UI', sans-serif;
     }
 
-    /* Navbar superior */
+    /* Barra superior */
     .topbar {
       background: var(--azul-fuerte);
       padding: 15px 0;
@@ -37,14 +39,14 @@
       margin: 0;
     }
 
-    /* Carrusel estilo moderno */
+    /* Estilos del carrusel principal */
     .carousel-inner img {
       height: 330px;
       object-fit: cover;
       filter: brightness(0.85);
     }
 
-    /* Título y saludo */
+    /* Títulos y texto de bienvenida */
     .greeting {
       font-size: 2.2rem;
       font-weight: 700;
@@ -52,60 +54,78 @@
     }
 
     .subtext {
-      font-size: 1.2rem;
-      color: #444;
+      font-size: 1.15rem;
+      color: #555;
     }
 
-    /* Tarjetas de opciones tipo dashboard */
+    /* Estilo de cada tarjeta del dashboard */
     .option-card {
       border: none;
       border-radius: 18px;
-      padding: 18px;
+      padding: 22px;
       transition: 0.25s ease;
       background: white;
+      text-align: center;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     }
 
+    /* Animación al pasar el mouse */
     .option-card:hover {
       transform: translateY(-6px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
       border-left: 5px solid var(--magenta);
     }
 
     .option-icon {
-      width: 60px;
+      font-size: 45px;
+      color: var(--azul-medio);
       margin-bottom: 10px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--azul-fuerte);
+      color: white;
+      padding: 25px 0;
+      margin-top: 60px;
+      text-align: center;
+      box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    footer a {
+      color: #dce9ff;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--magenta);
     }
   </style>
 </head>
 
 <body>
 
+  <!-- Barra superior con nombre de la plataforma y botones de sesión -->
   <div class="topbar text-center position-relative">
     <h2>PlanifyU Dashboard</h2>
 
-    <!-- Saludo -->
-
-
-    <!-- Botón de login (solo cuando NO hay sesión) -->
+    <!-- Botón login (visible si no hay sesión) -->
     <a id="btnLogin" href="login.html" class="btn btn-light btn-sm position-absolute end-0 me-3"
-      style="border-radius: 20px; font-weight: 600;">
+      style="border-radius: 20px; font-weight:600;">
       <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
     </a>
 
-
-
-    <!-- Botón de logout (solo cuando SÍ hay sesión) -->
+    <!-- Botón logout (visible solo cuando hay sesión activa) -->
     <button id="btnLogout" class="btn btn-danger btn-sm position-absolute end-0 me-3 d-none"
       style="border-radius: 20px; font-weight: 600;">
       <i class="bi bi-box-arrow-right"></i> Cerrar sesión
     </button>
   </div>
 
-
   <div class="container mt-4">
 
-    <!-- Saludo -->
+    <!-- Saludo dinámico según el usuario -->
     <div class="text-start mb-4">
       <h1 class="greeting">
         <p id="saludoUsuario" class="mb-0 mt-1"></p>
@@ -113,25 +133,22 @@
       <p class="subtext">Bienvenido a tu centro de gestión académica.</p>
     </div>
 
-    <!-- Carrusel -->
+    <!-- Carrusel con imágenes ilustrativas -->
     <div id="carouselExample" class="carousel slide rounded overflow-hidden shadow mb-5" data-bs-ride="carousel">
 
       <div class="carousel-inner">
-
         <div class="carousel-item active">
           <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1600" class="d-block w-100">
         </div>
-
         <div class="carousel-item">
           <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1600" class="d-block w-100">
         </div>
-
         <div class="carousel-item">
           <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1600" class="d-block w-100">
         </div>
-
       </div>
 
+      <!-- Controles del carrusel -->
       <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
         <span class="carousel-control-prev-icon"></span>
       </button>
@@ -139,155 +156,188 @@
       <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
         <span class="carousel-control-next-icon"></span>
       </button>
-
     </div>
 
-    <!-- Opciones estilo cards -->
+    <!-- Título antes de las opciones -->
     <h3 class="fw-bold mb-4" style="color: var(--azul-medio);">Tus opciones</h3>
+
+    <!-- Opciones mostradas según el rol del usuario -->
     <div class="row g-4">
 
-      <!-- Card crear usuarios (Admin) -->
+      <!-- Crear Usuaarios (solo admin) -->
       <div class="col-md-4" id="cardAdmin">
         <a href="usuarios.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/9094/9094153.png" class="option-icon">
+            <i class="bi bi-people option-icon"></i>
             <h5 class="fw-bold">Usuarios</h5>
             <p>Gestión de estudiantes, profesores y administración.</p>
           </div>
         </a>
       </div>
 
-      <!-- Card Ver tareas (Estudiante/Admin) -->
+      <!-- Ver Tareas -->
       <div class="col-md-4" id="cardEstudiante">
         <a href="tareas_estudiante.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/4757/4757173.png" class="option-icon">
+            <i class="bi bi-journal-check option-icon"></i>
             <h5 class="fw-bold">Tareas Estudiante</h5>
             <p>Monitorea tareas, entregas y progreso académico.</p>
           </div>
         </a>
       </div>
 
-      <!-- Card Asignar tareas individuales|grupales (Profesor/Admin) -->
+      <!-- Crear Tareas -->
       <div class="col-md-4" id="cardProfesor">
         <a href="tareas_profesor.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" class="option-icon">
+            <i class="bi bi-pencil-square option-icon"></i>
             <h5 class="fw-bold">Tareas Profesor</h5>
-            <p>Organiza contenido, tareas y evaluaciones de profesores.</p>
+            <p>Organiza contenido, tareas y evaluaciones de tus estudiantes.</p>
           </div>
         </a>
       </div>
 
-
-      <!-- Card Crear Grupos (Profesor/Admin) -->
+      <!-- Grupos Profesor -->
       <div class="col-md-4" id="cardGrupos">
         <a href="grupos_profesor.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" class="option-icon">
+            <i class="bi bi-collection option-icon"></i>
             <h5 class="fw-bold">Crear Grupos</h5>
-            <p>Organiza estudiantes en grupos y gestiona su distribución.</p>
+            <p>Organiza estudiantes en grupos académicos.</p>
           </div>
         </a>
       </div>
 
-      <!-- Card Ver Mis Grupos (solo estudiantes) d-none-->
+      <!-- Grupos Estudiante -->
       <div class="col-md-4" id="cardGruposEstudiante">
         <a href="grupos_estudiante.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/4144/4144330.png" class="option-icon">
+            <i class="bi bi-people-fill option-icon"></i>
             <h5 class="fw-bold">Mis Grupos</h5>
-            <p>Consulta los grupos a los que perteneces en este espacio.</p>
+            <p>Consulta los grupos en los que participas o te ha asignado un profesor.</p>
           </div>
         </a>
       </div>
 
-
-      <!-- Card Eventos (visible para todos los roles logueados) -->
+      <!-- Eventos (visible para todos los roles) -->
       <div class="col-md-4" id="cardEventos">
         <a href="eventos.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/1827/1827379.png" class="option-icon">
+            <i class="bi bi-calendar-event option-icon"></i>
             <h5 class="fw-bold">Eventos</h5>
-            <p>Consulta y gestiona los próximos eventos académicos.</p>
+            <p>Consulta y administra próximos eventos académicos.</p>
           </div>
         </a>
       </div>
 
-      <!-- Card Configuraciones -->
+      <!-- Configuraciones (tema e idioma) -->
       <div class="col-md-4" id="cardConfiguraciones">
         <a href="configuraciones.html" class="text-decoration-none text-dark">
           <div class="option-card">
-            <img src="https://cdn-icons-png.flaticon.com/512/3524/3524636.png" class="option-icon">
+            <i class="bi bi-gear option-icon"></i>
             <h5 class="fw-bold">Configuraciones</h5>
-            <p>Personaliza tu cuenta: tema, idioma y preferencias generales.</p>
+            <p>Personaliza tema, idioma y preferencias de tu PlanifyU.</p>
           </div>
         </a>
       </div>
 
+      <!-- Recordatorios -->
+      <div class="col-md-4" id="cardRecordatorios">
+        <a href="recordatorios_estudiante.html" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <i class="bi bi-bell option-icon"></i>
+            <h5 class="fw-bold">Recordatorios</h5>
+            <p>Crea, organiza y consulta tus recordatorios personales.</p>
+          </div>
+        </a>
+      </div>
 
+      <!-- Mensajes -->
+      <div class="col-md-4" id="cardMensajes">
+        <a id="linkMensajes" href="#" class="text-decoration-none text-dark">
+          <div class="option-card">
+            <i class="bi bi-chat-square-text option-icon"></i>
+            <h5 class="fw-bold">Mensajes</h5>
+            <p>Mantente informado y al día con los comunicados de tu profesor.</p>
+          </div>
+        </a>
+      </div>
 
     </div>
   </div>
 
+  <!-- Footer -->
+  <footer>
+    <p class="mb-2">© 2025 PlanifyU. Todos los derechos reservados.</p>
+    <div>
+      <a href="#">Términos</a> |
+      <a href="#">Privacidad</a> |
+      <a href="#">Soporte</a>
+    </div>
+  </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-
+  <!-- Lógica de visibilidad según el rol del usuario -->
   <script>
+    /* Obtener usuario guardado en el navegador */
     const usuario = JSON.parse(localStorage.getItem("usuario"));
     const saludo = document.getElementById("saludoUsuario");
+
+    /* Botones de login y logout */
     const btnLogin = document.getElementById("btnLogin");
     const btnLogout = document.getElementById("btnLogout");
 
+    /* Tarjetas a ocultar/mostrar según rol */
     const cardAdmin = document.getElementById("cardAdmin");
     const cardEstudiante = document.getElementById("cardEstudiante");
     const cardProfesor = document.getElementById("cardProfesor");
     const cardGrupos = document.getElementById("cardGrupos");
     const cardGruposEstudiante = document.getElementById("cardGruposEstudiante");
     const cardEventos = document.getElementById("cardEventos");
+    const cardConfiguraciones = document.getElementById("cardConfiguraciones");
+    const cardRecordatorios = document.getElementById("cardRecordatorios");
 
+    const cardMensajes = document.getElementById("cardMensajes");
+    const linkMensajes = document.getElementById("linkMensajes");
 
-
+    /* Si hay sesión activa, personalizar vista */
     if (usuario) {
       saludo.textContent = `¡Hola, ${usuario.nombre}! 👋`;
 
       btnLogin.classList.add("d-none");
       btnLogout.classList.remove("d-none");
 
+      /* Mostrar u ocultar opciones según el rol */
       if (usuario.rol === "admin") {
-        // Admin ve todo, incluimos cardGrupos
-      }
-      else if (usuario.rol === "profesor") {
+        // Admin puede ver todo
+        linkMensajes.href = "mensajes_profesor.html";
+      } else if (usuario.rol === "profesor") {
         cardAdmin.classList.add("d-none");
         cardEstudiante.classList.add("d-none");
-        // cardGrupos es visible
-      }
-      else if (usuario.rol === "estudiante") {
+        cardRecordatorios.classList.add("d-none");
+        linkMensajes.href = "mensajes_profesor.html";
+      } else if (usuario.rol === "estudiante") {
         cardAdmin.classList.add("d-none");
         cardProfesor.classList.add("d-none");
         cardGrupos.classList.add("d-none");
         cardGruposEstudiante.classList.remove("d-none");
+        linkMensajes.href = "mensajes_estudiante.html";
       }
-    }
-    else {
-      // No hay sesión
-      if (saludo) {
-        saludo.textContent = "Bienvenido, inicia sesión para ver tu panel.";
-      }
-      if (btnLogin) btnLogin.classList.remove("d-none");
-      if (btnLogout) btnLogout.classList.add("d-none");
 
+    } else {
+      /* Cuando no hay sesión activa */
+      saludo.textContent = "Bienvenido, inicia sesión para ver tu panel.";
+      btnLogin.classList.remove("d-none");
+      btnLogout.classList.add("d-none");
     }
 
-    // Lógica de cerrar sesión
-    if (btnLogout) {
-      btnLogout.addEventListener("click", () => {
-        localStorage.removeItem("usuario");
-        window.location.href = "login.html";
-      });
-    }
+   /* Acción del botón logout: elimina sesión y redirige */
+    btnLogout?.addEventListener("click", () => {
+      localStorage.removeItem("usuario");
+      window.location.href = "login.html";
+    });
   </script>
-
 
 </body>
 
