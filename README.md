@@ -1,7 +1,7 @@
 # PlanifyU
 Proyecto de Bases de Datos NoSQL
 
-#Integrantes
+# Integrantes
     - Charlotte Alfaro Monge
     - Yancy Mariana Rodríguez Montoya
 
